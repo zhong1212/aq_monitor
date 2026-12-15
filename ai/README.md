@@ -41,13 +41,38 @@ MAE trên tập test sau khi giảm nhẹ LightGBM:
 | PM2.5 +60 phút (ug/m3) | 17,28 | 13,94 |
 | CO2 +30 phút (ppm) | 50,64 | 45,21 |
 | CO2 +60 phút (ppm) | 72,56 | 61,48 |
+### Autoencoder phát hiện bất thường
+
+Kết quả trên tập test (1.764 cửa sổ có hoạt động, 199 cửa sổ yên tĩnh). Ngưỡng = phân vị 99,5% điểm MSE trên cửa sổ yên tĩnh của validation, báo khi vượt ngưỡng 3 phút liền.
+
+| Bước nén | Kích thước | Tham số | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|
+| Teacher FP32 (60-256-128-16-128-256-60) | 398,3 KiB | 101.196 | 1,00 | 6,63% | 0,124 |
+| Cắt tỉa 3 lần, giữ 60% nơ-ron | 42,7 KiB | 10.134 | 1,00 | 4,42% | 0,085 |
+| Student 60-32-8-32-60, train từ đầu | 19,8 KiB | 4.484 | 1,00 | 6,24% | 0,117 |
+| Student chưng cất (KD) FP32 | 19,8 KiB | 4.484 | 1,00 | 6,24% | 0,117 |
+| **Student KD + INT8 (triển khai)** | **10,5 KiB** | **4.484** | **1,00** | **6,24%** | **0,117** |
+
+So với các model không giám sát khác (cùng dữ liệu, cùng cách đặt ngưỡng):
+
+| Model | Kích thước | Recall test | F1 test |
+|---|---:|---:|---:|
+| Robust z-score | 0,8 KiB | 4,76% | 0,091 |
+| Isolation Forest | 2.382 KiB | 1,19% | 0,024 |
+| LOF | 1.440 KiB | 3,00% | 0,058 |
+| One-Class SVM | 107 KiB | 0,00% | 0,000 |
+| Autoencoder MLP | 396 KiB | 6,63% | 0,124 |
+
+Đo trên ESP32-S3 (model INT8, 3 lần boot, mỗi lần 1.000 lần chạy):
+
+| Chỉ số | Giá trị |
+|---|---:|
+| p50 / p95 thời gian chạy | 308 / 315 µs |
+| Thời gian nạp model | 2.793 µs |
+| RAM arena đã dùng | 1.996 / 65.536 byte |
+| Sai lệch golden vector so với Python | 0 LSB |
+
+Nén giảm kích thước từ 398 KiB còn 10,5 KiB (khoảng 38 lần), F1 giảm 0,007. Precision 1,00 nghĩa là không báo nhầm cửa sổ yên tĩnh nào. Recall thấp vì nhãn DALTON là nhãn yếu (cửa sổ 30 phút sau mỗi hoạt động), không phải mọi sự kiện ô nhiễm.
 
 
 
-## Việc còn lại
-
-- Ghép dữ liệu cảm biến và phần hiển thị của nhóm, thử MQTT trên hệ thống chung.
-- Hoàn thiện OTA firmware/model và rollback trên bo. Hiện mới có bundle, hash và cấu hình mẫu.
-- Thu thêm dữ liệu máy nhóm để kiểm lại anomaly và nguyên nhân.
-
-Nguồn dữ liệu: [DALTON](DATA_PROVENANCE.md). Chi tiết các lần thử ở [ghi chú thực nghiệm](docs/lich_su_thu_nghiem.md); cách chia tập ở [EXPERIMENT_PROTOCOL.md](EXPERIMENT_PROTOCOL.md).
