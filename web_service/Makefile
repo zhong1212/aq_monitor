@@ -1,4 +1,4 @@
-# web_service - Nguoi 4 (Le Xuan Huan)
+# web_service - dich vu giam sat (REST, WebSocket, cache MQTT)
 # Build:  make            -> ../build/bin/aq-web
 # Tren Pi 5 can: sudo apt install libmosquitto-dev libsqlite3-dev
 # Co the tro sang sysroot khac: make EXTRA_CFLAGS=-I... EXTRA_LDFLAGS=-L...
