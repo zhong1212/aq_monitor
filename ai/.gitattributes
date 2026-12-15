@@ -1,0 +1,16 @@
+# Portable source files; deployment artifacts keep their exact original bytes.
+* text=auto eol=lf
+*.pdf binary
+*.pptx binary
+*.bin binary
+*.onnx binary
+*.tflite binary
+*.npz binary
+*.npy binary
+*.gz binary
+*.keras binary
+*.joblib binary
+*.png binary
+*.log binary
+# JSON configs in this directory are covered by manifest SHA-256 as raw bytes.
+models/** binary

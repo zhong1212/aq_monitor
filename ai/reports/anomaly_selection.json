@@ -1,0 +1,16 @@
+{
+  "stage": 2,
+  "winner": "Autoencoder MLP",
+  "criterion": "highest validation weak-label F1 among the five unsupervised candidates, smaller artifact breaks exact ties",
+  "test_used_for_selection": false,
+  "ranking": [
+    "Autoencoder MLP",
+    "Robust z-score",
+    "LOF",
+    "Isolation Forest",
+    "One-Class SVM"
+  ],
+  "supervised_reference_excluded_from_unsupervised_selection": true,
+  "provisional": true,
+  "reason": "Activity anchors and quiet annotations are weak labels. Must validate pollution events and sensor faults on the actual device before final product acceptance."
+}

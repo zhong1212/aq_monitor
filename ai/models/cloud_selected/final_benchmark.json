@@ -1,0 +1,14 @@
+{
+  "n": 1000,
+  "warmup": 100,
+  "p50_us": 62.4,
+  "p95_us": 80.205,
+  "p99_us": 116.4299999999998,
+  "process_rss_before_load_bytes": 73158656,
+  "process_rss_after_load_bytes": 86925312,
+  "load_rss_delta_bytes": 13766656,
+  "provider": "CPUExecutionProvider",
+  "threads": 1,
+  "hardware": "local x86 Windows laptop, not ESP32",
+  "model_bytes": 1195367
+}

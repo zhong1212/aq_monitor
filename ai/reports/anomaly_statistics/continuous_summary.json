@@ -1,0 +1,24 @@
+{
+  "frames": 189846,
+  "sites": 20,
+  "calibration_blocks": 109,
+  "evaluation_blocks": 104,
+  "cal_quiet_sensor_hours": 13.916666666666666,
+  "eval_quiet_sensor_hours": 9.033333333333333,
+  "cal_quiet_sites": [
+    "H2"
+  ],
+  "eval_quiet_sites": [
+    "H2"
+  ],
+  "reference_profile": {
+    "pm25": 75,
+    "co2": 1500,
+    "temperature": 35,
+    "sustain_minutes": 5,
+    "status": "engineering test references, NOT clinical hazard limits or WHO 24h limits"
+  },
+  "medical_hazard_labels_available": false,
+  "weights_changed": false,
+  "all_location_profiles_approved": false
+}

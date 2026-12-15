@@ -1,0 +1,14 @@
+{
+  "promote_new_model": false,
+  "reason": "No new unsupervised candidate beat the frozen V1 on calibration. Retuned V1 failed the forward quiet-flag guard.",
+  "active_threshold": 0.27427977323532104,
+  "research_threshold_not_active": 0.0916752815246582,
+  "active_artifact_sha256": {
+    "anomaly_int8.tflite": "f075baa544a3a717744c8e94db207ab02835ef5dececd549ba29bcfeb2c51220",
+    "anomaly_config.json": "ebd2ba6f0aa88418f68c37e79c011102f450c432d436100575d12538c6f0e7ae"
+  },
+  "firmware_embedded_threshold_matches_active_config": true,
+  "functional_policy_cases_passed": 17,
+  "firmware_build_return_code": 0,
+  "pollution_event_ground_truth_verified": false
+}

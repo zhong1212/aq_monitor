@@ -1,0 +1,16 @@
+{
+  "pdf": "C:\\Users\\pc\\Documents\\AI_E9\\docs\\AI_E9_Thong_ke_Canh_bao_V3.pdf",
+  "pages": 6,
+  "sha256": "fd7b32d0413dbb187441517af6e3f62ded3dbd68cfff45e75a817c7b98bed5c8",
+  "nul_characters": 0,
+  "visual_review_pending": false,
+  "visually_reviewed_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "visual_result": "No clipping, overlap or missing Vietnamese glyphs in all six rendered pages."
+}

@@ -1,0 +1,15 @@
+{
+  "stage": 2,
+  "criterion": "lowest mean validation MAE / Persistence MAE across four targets",
+  "winner": "LightGBM",
+  "val_ratio": 0.7980314493179321,
+  "per_target_val_winner": {
+    "pm25_d30": "LightGBM",
+    "pm25_d60": "LightGBM",
+    "co2_d30": "LightGBM",
+    "co2_d60": "LightGBM"
+  },
+  "test_used_for_selection": false,
+  "elapsed_seconds": 456.30636620521545,
+  "notes": "This is a DALTON Processed benchmark, not ESP32 latency. Do not override the winner to match a preferred architecture."
+}

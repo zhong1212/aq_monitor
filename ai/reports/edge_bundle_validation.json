@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "manifest_compatibility": true,
+  "files": {
+    "anomaly_config.json": {
+      "sha256_passed": true,
+      "bytes": 851
+    },
+    "anomaly_int8.tflite": {
+      "sha256_passed": true,
+      "bytes": 10776
+    },
+    "anomaly_smoke_vectors.bin": {
+      "sha256_passed": true,
+      "bytes": 2410
+    },
+    "anomaly_smoke_vectors.npz": {
+      "sha256_passed": true,
+      "bytes": 7956
+    },
+    "rca_config.json": {
+      "sha256_passed": true,
+      "bytes": 2299
+    },
+    "rca_int8.tflite": {
+      "sha256_passed": true,
+      "bytes": 3088
+    },
+    "rca_smoke_vectors.bin": {
+      "sha256_passed": true,
+      "bytes": 570
+    },
+    "rca_smoke_vectors.npz": {
+      "sha256_passed": true,
+      "bytes": 3004
+    }
+  },
+  "smoke": {
+    "anomaly": {
+      "vectors": 20,
+      "max_lsb_error": 0,
+      "passed": true,
+      "max_host_invoke_us_cold_included": 2659.0,
+      "hardware": "local x86 Windows, not ESP32"
+    },
+    "rca": {
+      "vectors": 20,
+      "max_lsb_error": 0,
+      "passed": true,
+      "max_host_invoke_us_cold_included": 676.1,
+      "hardware": "local x86 Windows, not ESP32"
+    }
+  },
+  "corrupt_payload_rejected": true,
+  "scope": "Local bundle validation only. No network, active pointer switch or post-activation rollback was executed."
+}

@@ -1,0 +1,22 @@
+{
+  "round": "V2.1 iterative recovery",
+  "changes": [
+    "positive residual score, ignores RH for upward pollution/heat objective",
+    "masked last 2 or 5 minutes to prevent direct reconstruction copying"
+  ],
+  "weights": [
+    0.10000000149011612,
+    0.30000001192092896,
+    0.10000000149011612,
+    0.30000001192092896,
+    0.20000000298023224,
+    0.0
+  ],
+  "normal_fit": "same 8000 balanced normal proxies as V2",
+  "threshold_quiet_budget": 0.02,
+  "max_epochs": 45,
+  "selection": "same calibration weak recall, lower all-origin flags and bytes tie-break as V2",
+  "test_is_reused_benchmark_not_fresh": true,
+  "labels_unchanged": true,
+  "product_ground_truth_available": false
+}

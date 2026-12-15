@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "kind": "lightgbm",
+  "n_vectors": 512,
+  "max_abs_output_error": 0.0006998982524919484,
+  "per_target_max_abs_error": {
+    "pm25_d30": 5.6925603757918e-05,
+    "pm25_d60": 6.410525054434402e-05,
+    "co2_d30": 0.0004311590530505782,
+    "co2_d60": 0.0006998982524919484
+  },
+  "tolerance_absolute_units": 0.05,
+  "benchmark": {
+    "n": 1000,
+    "warmup": 100,
+    "p50_us": 62.4,
+    "p95_us": 80.205,
+    "p99_us": 116.4299999999998,
+    "process_rss_before_load_bytes": 73158656,
+    "process_rss_after_load_bytes": 86925312,
+    "load_rss_delta_bytes": 13766656,
+    "provider": "CPUExecutionProvider",
+    "threads": 1,
+    "hardware": "local x86 Windows laptop, not ESP32",
+    "model_bytes": 1195367
+  },
+  "note": "Parity check on 256 validation + 256 test vectors. Test was not used to choose a different model."
+}
