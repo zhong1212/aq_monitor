@@ -1,0 +1,17 @@
+DAT   health: ket noi broker
+DAT   latest: co ban tin cam bien
+DAT   history hop le -> 200
+DAT   history metric sai -> 400
+DAT   history hours 999 -> 400
+DAT   duong dan la -> 404
+DAT   POST profile tre_em -> 200
+DAT   POST profile admin -> 400
+DAT   profile web -> broker dung 1 lan (khong vong lap)
+DAT   ban doi lai tu broker bi chan (UNCHANGED)
+DAT   profile tu broker -> web thay doi
+DAT   su kien bat thuong co trong /api/anomalies
+DAT   feedback su kien -> 200
+DAT   tat broker: web van tra loi, broker=false
+DAT   bat lai broker: tu ket noi lai
+DAT   kill -9: TCP dong -> broker phat Last Will sau 0s
+KET QUA: 16/16 dat
