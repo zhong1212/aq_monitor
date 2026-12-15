@@ -24,6 +24,7 @@ def frames(deadline):
             out.append((time.time(), json.loads(buf[off:off + n]))); buf = buf[off + n:]
         if out and out[-1][1]["topic"] == "aq/state" and out[-1][1]["data"].get("seq") == cur: return out
     return out
+cur = -1   # chua gui ban tin nao: bo qua tin retain cu khi vua ket noi
 frames(time.time() + 1.0)
 lat = []
 for cur in range(30):

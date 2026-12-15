@@ -1,0 +1,22 @@
+menu "AirGuard-E9"
+    config AQ_WIFI_SSID
+        string "Wi-Fi SSID"
+        default ""
+    config AQ_WIFI_PASS
+        string "Wi-Fi password"
+        default ""
+    config AQ_MQTT_URI
+        string "MQTT broker URI (de trong = khong dung broker)"
+        default ""
+        help
+            Vi du mqtt://192.168.1.10:1883. Thiet bi van chay day du khi de trong.
+    config AQ_MQTT_USER
+        string "MQTT user"
+        default "airguard"
+    config AQ_MQTT_PASS
+        string "MQTT password"
+        default ""
+    config AQ_FAKE_SENSOR
+        bool "Gia lap cam bien (demo khi chua lap PMS5003/SCD41)"
+        default n
+endmenu
