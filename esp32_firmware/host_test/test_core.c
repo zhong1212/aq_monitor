@@ -262,8 +262,42 @@ static void test_api(void)
     CHECK(!aq_query_get(NULL, "metric", q, sizeof q));
 }
 
+/* Dinh dang so co dinh va thoi gian ISO (thay snprintf/strftime). Gia tri
+ * ky vong doi chieu voi Python datetime, mui gio +07:00. */
+static void test_fmt(void)
+{
+    char m[40];
+    aq_buf_t b;
+    static const struct { int32_t v; uint32_t d; const char *s; } FX[] = {
+        { 123, 1U, "12.3" }, { -5, 2U, "-0.05" }, { 80, 2U, "0.80" }, { 0, 1U, "0.0" },
+        { 42, 0U, "42" }, { -2147483647 - 1, 1U, "-214748364.8" }, { 7, 3U, "0.007" },
+    };
+    for (size_t i = 0U; i < sizeof FX / sizeof FX[0]; i++) {
+        aq_buf_init(&b, m, sizeof m);
+        aq_buf_fixed(&b, FX[i].v, FX[i].d);
+        CHECK(strcmp(m, FX[i].s) == 0);
+    }
+    static const struct { uint32_t e; const char *s; } TS[] = {
+        { 0U,          "1970-01-01T07:00:00+07:00" },
+        { 1700000000U, "2023-11-15T05:13:20+07:00" },
+        { 951782400U,  "2000-02-29T07:00:00+07:00" },   /* nam nhuan chia het 400 */
+        { 1709251199U, "2024-03-01T06:59:59+07:00" },   /* qua 29/02 sang thang 3 */
+        { 4294967295U, "2106-02-07T13:28:15+07:00" },   /* bien tren uint32 */
+    };
+    for (size_t i = 0U; i < sizeof TS / sizeof TS[0]; i++) {
+        aq_buf_init(&b, m, sizeof m);
+        aq_buf_iso_vn(&b, TS[i].e);
+        CHECK(strcmp(m, TS[i].s) == 0);
+    }
+    char sm[10];                                   /* thieu cho: cat, bao overflow */
+    aq_buf_init(&b, sm, sizeof sm);
+    aq_buf_iso_vn(&b, 0U);
+    CHECK(!aq_buf_ok(&b) && strlen(sm) == 9U);
+}
+
 int main(void)
 {
+    test_fmt();
     test_bus();
     test_hist();
     test_json_ws();

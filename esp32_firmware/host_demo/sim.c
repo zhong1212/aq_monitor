@@ -342,7 +342,7 @@ int main(int argc, char **argv)
         }
         struct timespec now; clock_gettime(CLOCK_MONOTONIC, &now);
         long ms = (now.tv_sec - last.tv_sec) * 1000 + (now.tv_nsec - last.tv_nsec) / 1000000;
-        if (ms >= tick) { last = now; fake_step(&fs, time(NULL), 12U, fake_pub); }
+        if (ms >= tick) { last = now; fake_step(&fs, (uint32_t)time(NULL), 12U, fake_pub); }
     }
     if (mq) { mosquitto_disconnect(mq); mosquitto_destroy(mq); mosquitto_lib_cleanup(); }
     printf("\n== dung. bus pub=%u drop=%u dup=%u, lich su=%u diem\n", bus.n_pub, bus.n_drop, bus.n_dup, hist.count);

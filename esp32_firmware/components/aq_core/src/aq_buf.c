@@ -87,6 +87,61 @@ void aq_buf_i32(aq_buf_t *b, int32_t v)
     aq_buf_u32(b, mag, 1U);
 }
 
+void aq_buf_fixed(aq_buf_t *b, int32_t v, uint32_t dec)
+{
+    uint32_t mag;
+    uint32_t scale = 1U;
+    uint32_t d = (dec > 9U) ? 9U : dec;
+
+    for (uint32_t i = 0U; i < d; i++) {
+        scale *= 10U;
+    }
+    if (v < 0) {
+        aq_buf_char(b, '-');
+        mag = (uint32_t)(-(v + 1)) + 1U;
+    } else {
+        mag = (uint32_t)v;
+    }
+    aq_buf_u32(b, mag / scale, 1U);
+    if (d > 0U) {
+        aq_buf_char(b, '.');
+        aq_buf_u32(b, mag % scale, d);
+    }
+}
+
+/* Ngay dan su tu so ngay ke tu 1970-01-01 (thuat toan "civil_from_days",
+ * chi dung so nguyen khong dau; dung cho moi ngay tu 1970 den 2106). */
+void aq_buf_iso_vn(aq_buf_t *b, uint32_t epoch_s)
+{
+    static const uint32_t VN_OFFSET_S = 7U * 3600U;
+    static const uint32_t DAY_S = 86400U;
+    const uint64_t t   = (uint64_t)epoch_s + (uint64_t)VN_OFFSET_S;
+    const uint32_t day = (uint32_t)(t / (uint64_t)DAY_S);
+    const uint32_t sod = (uint32_t)(t % (uint64_t)DAY_S);
+    const uint32_t z   = day + 719468U;          /* so ngay ke tu 0000-03-01 */
+    const uint32_t era = z / 146097U;             /* chu ky 400 nam */
+    const uint32_t doe = z - (era * 146097U);
+    const uint32_t yoe = (doe - (doe / 1460U) + (doe / 36524U) - (doe / 146096U)) / 365U;
+    const uint32_t doy = doe - ((365U * yoe) + (yoe / 4U) - (yoe / 100U));
+    const uint32_t mp  = ((5U * doy) + 2U) / 153U;
+    const uint32_t dd  = (doy - (((153U * mp) + 2U) / 5U)) + 1U;
+    const uint32_t mm  = (mp < 10U) ? (mp + 3U) : (mp - 9U);
+    const uint32_t yy  = (yoe + (era * 400U)) + ((mm <= 2U) ? 1U : 0U);
+
+    aq_buf_u32(b, yy, 4U);
+    aq_buf_char(b, '-');
+    aq_buf_u32(b, mm, 2U);
+    aq_buf_char(b, '-');
+    aq_buf_u32(b, dd, 2U);
+    aq_buf_char(b, 'T');
+    aq_buf_u32(b, sod / 3600U, 2U);
+    aq_buf_char(b, ':');
+    aq_buf_u32(b, (sod % 3600U) / 60U, 2U);
+    aq_buf_char(b, ':');
+    aq_buf_u32(b, sod % 60U, 2U);
+    aq_buf_str(b, "+07:00");
+}
+
 bool aq_buf_ok(const aq_buf_t *b)
 {
     bool ok = false;

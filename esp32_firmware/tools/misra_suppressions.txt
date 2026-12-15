@@ -1,4 +1,5 @@
-# Ngoai le MISRA C:2012 da duyet cho firmware ESP32 - giai thich trong docs/MISRA_C.md
+# Ngoai le MISRA C:2012 theo file cho firmware ESP32 - giai thich trong docs/MISRA_C.md (muc 4).
+# Ngoai le tai dong (DEV-07..DEV-11) ghi bang chu thich "cppcheck-suppress ... ; DEV-xx" trong ma nguon.
 # DEV-06 (Advisory 8.7, 2.5): module tach rieng de kiem thu tren laptop;
 #   ham/macro dung o file khac (aq_net, host_test) nen cppcheck quet rieng aq_core bao "chi dung 1 file"/"khong dung".
 misra-c2012-8.7:*/aq_core/src/*.c

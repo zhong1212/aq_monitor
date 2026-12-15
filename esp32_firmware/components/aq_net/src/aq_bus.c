@@ -8,12 +8,12 @@
 
 static aqbus_core_t      s_core;        /* ~8.5 KB, nam trong .bss */
 static SemaphoreHandle_t s_mtx = NULL;
-static StaticSemaphore_t s_mtx_buf;      /* mutex tinh: khong malloc */
 
 void aq_bus_init(void)
 {
+    static StaticSemaphore_t mtx_buf;    /* mutex tinh: khong malloc (Rule 21.3) */
     aqbus_core_init(&s_core);
-    s_mtx = xSemaphoreCreateMutexStatic(&s_mtx_buf);
+    s_mtx = xSemaphoreCreateMutexStatic(&mtx_buf);
 }
 
 bool aq_bus_add_sink(uint32_t id, aqbus_sink_fn fn, void *ctx)

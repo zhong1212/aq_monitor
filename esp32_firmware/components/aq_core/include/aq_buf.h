@@ -25,6 +25,12 @@ void aq_buf_str(aq_buf_t *b, const char *s);
 /* So nguyen khong dau, bu so 0 ben trai cho du 'width' chu so. */
 void aq_buf_u32(aq_buf_t *b, uint32_t v, uint32_t width);
 void aq_buf_i32(aq_buf_t *b, int32_t v);
+/* So thap phan co dinh, khong dung float: v = gia tri x 10^dec (dec <= 9).
+ * Vi du aq_buf_fixed(b, 123, 1U) -> "12.3"; aq_buf_fixed(b, -5, 2U) -> "-0.05". */
+void aq_buf_fixed(aq_buf_t *b, int32_t v, uint32_t dec);
+/* Thoi diem Unix (giay, UTC) -> "YYYY-MM-DDTHH:MM:SS+07:00" (gio Viet Nam,
+ * khong co gio mua he). Thay cho localtime/strftime cua <time.h> (Rule 21.10). */
+void aq_buf_iso_vn(aq_buf_t *b, uint32_t epoch_s);
 bool aq_buf_ok(const aq_buf_t *b);
 
 /* strlen co gioi han: tra ve <= max. */
