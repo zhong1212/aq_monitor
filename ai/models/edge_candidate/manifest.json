@@ -1,0 +1,44 @@
+{
+  "manifest_schema": 2,
+  "version": "0.1.0+dalton.processed",
+  "target": "esp32s3",
+  "min_fw": "0.1.0",
+  "input_schema": "aq-v2",
+  "runtime_abi": "TFLM-131773e6",
+  "feature_version": "ae-feat-1",
+  "status": "local candidate, not published/signed or measured on ESP32",
+  "files": {
+    "anomaly_config.json": {
+      "size_bytes": 851,
+      "sha256": "ebd2ba6f0aa88418f68c37e79c011102f450c432d436100575d12538c6f0e7ae"
+    },
+    "anomaly_int8.tflite": {
+      "size_bytes": 10776,
+      "sha256": "f075baa544a3a717744c8e94db207ab02835ef5dececd549ba29bcfeb2c51220"
+    },
+    "anomaly_smoke_vectors.bin": {
+      "size_bytes": 2410,
+      "sha256": "adeef4daa6249cca1004cd91654ddb45221b090fb6c34c4c05fd4d3bbd4379c8"
+    },
+    "anomaly_smoke_vectors.npz": {
+      "size_bytes": 7956,
+      "sha256": "d0a245731c372254efbcca6a781cacb56fd58793bb429c7b06358cdd00c09b05"
+    },
+    "rca_config.json": {
+      "size_bytes": 2299,
+      "sha256": "35977a404b28c06e309e337b98ee97dc6f4aaefd109081f6e80d7206f8037c75"
+    },
+    "rca_int8.tflite": {
+      "size_bytes": 3088,
+      "sha256": "7b2838e7942e7c080108de9b0040427ab6666bd76baa60ef4dad8e208fe56b68"
+    },
+    "rca_smoke_vectors.bin": {
+      "size_bytes": 570,
+      "sha256": "505c7ef4e79cc9c1ceeb80060b815d539d0ecc488f5a701bf0b09d64440d56ab"
+    },
+    "rca_smoke_vectors.npz": {
+      "size_bytes": 3004,
+      "sha256": "7d10ee191fa0a944e84cdb830ec8dde104b0510461b75909ca60d6ff53da032a"
+    }
+  }
+}

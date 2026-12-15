@@ -1,0 +1,41 @@
+{
+  "chosen": {
+    "score": "mse_mean",
+    "quantile": 0.99,
+    "threshold": 0.1727350801229477,
+    "n_known": 1935,
+    "positive_windows": 1371,
+    "quiet_windows": 564,
+    "precision": 0.9625,
+    "recall": 0.11232676878191102,
+    "f1": 0.20117570215545394,
+    "quiet_flag_rate": 0.010638297872340425,
+    "flag_rate_all_sampled_origins": 0.032478719092014594,
+    "true_positive_windows": 154,
+    "quiet_flags": 6
+  },
+  "baseline_recalibrated_on_same_calibration_only": {
+    "score": "mse_mean",
+    "quantile": 0.995,
+    "threshold": 0.30123406648635864,
+    "n_known": 1935,
+    "positive_windows": 1371,
+    "quiet_windows": 564,
+    "precision": 0.9714285714285714,
+    "recall": 0.07439824945295405,
+    "f1": 0.13821138211382114,
+    "quiet_flag_rate": 0.005319148936170213,
+    "flag_rate_all_sampled_origins": 0.020774219700040536,
+    "true_positive_windows": 102,
+    "quiet_flags": 3
+  },
+  "channel_train_error_q99": [
+    0.09865349531173706,
+    0.10007527470588684,
+    0.10024075955152512,
+    0.05137284845113754,
+    0.062022775411605835,
+    0.04164809361100197
+  ],
+  "deployment_policy_changed": false
+}

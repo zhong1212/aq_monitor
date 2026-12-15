@@ -1,0 +1,20 @@
+{
+  "stage": 2,
+  "winner": "LightGBM",
+  "criterion": "highest validation macro F1 on supported weak activity classes",
+  "test_used_for_selection": false,
+  "active_class_ids": [
+    0,
+    1,
+    3
+  ],
+  "unsupported_classes": [
+    "dong_nguoi",
+    "ngoai_troi",
+    "loi_cam_bien",
+    "khong_ro"
+  ],
+  "confidence": "raw model probabilities, not calibrated health/cause certainty",
+  "provisional": true,
+  "majority_baseline_checked": true
+}

@@ -1,0 +1,26 @@
+{
+  "status": "Build ESP32-S3 thành công, chưa flash/đo bo",
+  "return_code": 0,
+  "elapsed_seconds": 242.40394115447998,
+  "platform": "espressif32@9.0.0",
+  "target": "esp32s3",
+  "tflm_commit": "131773e66a9860ae88a32bde952676af4615f338",
+  "linked_static_ram_bytes": 88972,
+  "linked_flash_bytes": 264221,
+  "hardware_measured": false,
+  "note": "Linker/static memory is not measured heap peak, Wi-Fi/TLS/OLED are not enabled in the standalone benchmark.",
+  "binaries": {
+    "bootloader.bin": {
+      "size_bytes": 20656,
+      "sha256": "af78a730b625151ecc3ef22cb22ddca839d4e416e389900042ac8d7f78aa3657"
+    },
+    "firmware.bin": {
+      "size_bytes": 264640,
+      "sha256": "de3997711ca0ed8a147b6d85f0815ac3daa1a2bd6cab9b00a509caf0e706066a"
+    },
+    "partitions.bin": {
+      "size_bytes": 3072,
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    }
+  }
+}

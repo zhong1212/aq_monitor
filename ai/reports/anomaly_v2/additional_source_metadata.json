@@ -1,0 +1,8 @@
+{
+  "path": "Metadata/Occupants.csv",
+  "source_commit": "f3baa2536056c3a193de547d3797afdec62ecbaf",
+  "size_bytes": 642,
+  "sha256": "f121ace47d88f009e103402d8a359691ea27ec973f164341c0aef8a64d052b44",
+  "matches_official_git_lfs_pointer": true,
+  "used_for": "source scope audit only, no demographic features used"
+}

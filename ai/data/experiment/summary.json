@@ -1,0 +1,59 @@
+{
+  "minute_rows_input": 1922520,
+  "valid_rows_after_clock_filter": 1681431,
+  "split_sha256": "6555af4def05df38c5e851a006fcc614c8cb448f48eb48c2a0bcdb456acf0d61",
+  "eligible_sites": 20,
+  "available_origins": {
+    "0": 1064169,
+    "2": 195591,
+    "1": 186249
+  },
+  "sampled_origins": {
+    "0": 80000,
+    "1": 40000,
+    "2": 40000
+  },
+  "annotation_rows": 3957,
+  "mapped_annotations": {
+    "0": 772,
+    "1": 95,
+    "2": 9,
+    "3": 29
+  },
+  "weak_positive_by_partition": {
+    "0": 3957,
+    "1": 2463,
+    "2": 1764
+  },
+  "quiet_reference_by_partition": {
+    "0": 396,
+    "1": 762,
+    "2": 199
+  },
+  "cause_rows_by_partition": {
+    "0": {
+      "nau_an": 3224,
+      "khoi_dot": 491,
+      "bui_tho": 198,
+      "dong_nguoi": 44
+    },
+    "1": {
+      "nau_an": 2135,
+      "khoi_dot": 231,
+      "bui_tho": 97
+    },
+    "2": {
+      "nau_an": 1486,
+      "khoi_dot": 194,
+      "dong_nguoi": 47,
+      "bui_tho": 37
+    }
+  },
+  "limitations": [
+    "Official Processed source already uses nearest interpolation; cannot claim raw-online causality.",
+    "Annotation windows are fixed 30-minute weak activity labels, not exact anomaly episodes.",
+    "Unannotated is not certified normal.",
+    "Missing source classes cannot be claimed trained.",
+    "Original timestamp timezone assumed Asia/Kolkata."
+  ]
+}
