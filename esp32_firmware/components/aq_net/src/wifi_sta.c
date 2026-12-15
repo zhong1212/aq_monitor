@@ -4,7 +4,9 @@
  * Mat Wi-Fi: cam bien, OLED, coi van chay (khong phu thuoc mang).
  */
 #include "wifi_sta.h"
+#include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "esp_event.h"
 #include "esp_log.h"
 #include "esp_netif.h"

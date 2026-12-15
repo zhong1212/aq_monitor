@@ -54,8 +54,9 @@ idf.py build flash monitor
 | MISRA C:2012, `aq_core` (cppcheck 2.19) | 0 vi phạm ngoài DEV-06, DEV-07 |
 | Tích hợp aq_sim + Mosquitto thật | 16/16 đạt |
 | POST profile → khung WS, loopback laptop | p50 0,23 ms, p95 1,29 ms (n = 100) |
-| Lớp ESP-IDF (`aq_net`, `main`) | **chưa biên dịch**: máy phát triển chưa cài ESP-IDF |
-| Chạy trên board, đo Wi-Fi, RAM, Last Will khi mất điện | **chưa làm** |
+| `idf.py build` (ESP-IDF v5.3.2, esp32s3), cả bản `CONFIG_AQ_FAKE_SENSOR=y` | 0 lỗi, 0 cảnh báo; app 1 120 208 B (27 % phân vùng 4 MB), DIRAM 35,7 % |
+| MISRA cho lớp ESP-IDF | chưa quét: cppcheck báo syntaxError trên header ESP-IDF |
+| Nạp board, đo Wi-Fi, heap, Last Will khi mất điện | **chưa làm** |
 
 Các ngoại lệ MISRA đã duyệt nằm trong `tools/misra_suppressions.txt`:
 - DEV-06 (8.7, 2.5): hàm tách file để kiểm thử.

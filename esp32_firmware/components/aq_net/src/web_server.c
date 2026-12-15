@@ -1,8 +1,8 @@
 /*
- * web_server.c - esp_http_server: trang tinh, /api/*, /ws
+ * web_server.c - esp_http_server: trang tinh, /api/..., /ws
  *
  *  - Trang tinh nhung trong flash (EMBED_FILES): index.html, app.js, Chart.js.
- *  - /api/*: logic o aq_api.c (dung chung voi ban laptop, co kiem thu).
+ *  - /api/...: logic o aq_api.c (dung chung voi ban laptop, co kiem thu).
  *  - /ws   : WebSocket. Mo ket noi -> gui snapshot; moi ban tin bus -> gui moi client.
  *  - Sink cua bus chay trong task goi publish (dang giu khoa bus) -> chi dong
  *    goi vao o nho tinh roi httpd_queue_work(); viec gui do task httpd lam.
@@ -216,7 +216,7 @@ static esp_err_t h_index(httpd_req_t *req) { return send_static(req, "text/html;
 static esp_err_t h_app(httpd_req_t *req)   { return send_static(req, "application/javascript", app_js_start, app_js_end); }
 static esp_err_t h_chart(httpd_req_t *req) { return send_static(req, "application/javascript", chart_js_start, chart_js_end); }
 
-/* ---------- /api/* ---------- */
+/* ---------- /api/... ---------- */
 static const char *status_line(uint32_t st)
 {
     const char *s = "500 Internal Server Error";
