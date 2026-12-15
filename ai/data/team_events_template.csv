@@ -1,1 +1,0 @@
-event_id,site_id,device_id,start_utc,end_utc,raw_activity,cause_label,door_state,window_state,fan_state,stove_type,occupancy,labeler,confirmed,notes

@@ -1,9 +1,0 @@
-{
-  "pdf_pages": 12,
-  "nul_glyphs": 0,
-  "pptx_slides": 18,
-  "pptx_receipt_hash_passed": true,
-  "pdf_sha256": "d8204100ca66245e945030fee9cca8a5f77b5072ea2125b8076ae0d9dcb7a4d9",
-  "pptx_sha256": "d483768b5b03c414f63a17122792daf4d4a738a9cb4ca1aca2d29d609ed9241e",
-  "review": "All slides and PDF pages visually reviewed; final build fields reviewed after regeneration."
-}

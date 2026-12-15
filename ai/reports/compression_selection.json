@@ -1,8 +1,0 @@
-{
-  "teacher": "Autoencoder MLP",
-  "candidate": "s4_student_kd_int8",
-  "passed": true,
-  "criterion": "INT8 <=32KiB and validation weak F1 drop <=0.02",
-  "test_used_for_selection": false,
-  "requires_actual_device_benchmark": true
-}

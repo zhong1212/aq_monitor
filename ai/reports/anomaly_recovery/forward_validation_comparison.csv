@@ -1,3 +1,0 @@
-policy,score,quantile,threshold,n_known,positive_windows,quiet_windows,precision,recall,f1,quiet_flag_rate,flag_rate_all_sampled_origins,true_positive_windows,quiet_flags
-baseline_cal_only,mse_mean,0.995,0.30123406648635864,1181,983,198,1.0,0.0671414038657172,0.12583412774070543,0.0,0.02635409086183595,66,0
-trial_selected_cal_only,mse_mean,0.99,0.1727350801229477,1181,983,198,0.9479166666666666,0.09257375381485249,0.1686746987951807,0.025252525252525252,0.03997297016321863,91,5
