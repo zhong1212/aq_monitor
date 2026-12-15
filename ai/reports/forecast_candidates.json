@@ -1,0 +1,215 @@
+[
+  {
+    "model": "Persistence",
+    "val_mae": {
+      "pm25_d30": 10.990806579589844,
+      "pm25_d60": 15.109770774841309,
+      "co2_d30": 38.71293258666992,
+      "co2_d60": 55.8185920715332
+    },
+    "test_mae": {
+      "pm25_d30": 12.766536712646484,
+      "pm25_d60": 17.28260612487793,
+      "co2_d30": 50.64118576049805,
+      "co2_d60": 72.55921173095703
+    },
+    "selection_val_mean_ratio": 1.0,
+    "files": [],
+    "model_bytes": 0,
+    "params": 0,
+    "benchmark": {
+      "model_bytes": 0,
+      "note": "Persistence returns the current value, no model runtime"
+    }
+  },
+  {
+    "model": "Ridge",
+    "val_mae": {
+      "pm25_d30": 10.571314811706543,
+      "pm25_d60": 14.30159854888916,
+      "co2_d30": 39.72355651855469,
+      "co2_d60": 53.7703742980957
+    },
+    "test_mae": {
+      "pm25_d30": 12.263359069824219,
+      "pm25_d60": 16.52751350402832,
+      "co2_d30": 51.233760833740234,
+      "co2_d60": 70.04950714111328
+    },
+    "selection_val_mean_ratio": 0.974439263343811,
+    "files": [
+      "models\\stage1_candidates\\forecast\\ridge.onnx"
+    ],
+    "model_bytes": 1708,
+    "alpha": 10.0,
+    "benchmark": {
+      "n": 1000,
+      "warmup": 100,
+      "p50_us": 12.7,
+      "p95_us": 20.3,
+      "p99_us": 33.91299999999999,
+      "process_rss_before_load_bytes": 73842688,
+      "process_rss_after_load_bytes": 79880192,
+      "load_rss_delta_bytes": 6037504,
+      "provider": "CPUExecutionProvider",
+      "threads": 1,
+      "hardware": "local x86 Windows laptop, not ESP32",
+      "model_bytes": 1708
+    }
+  },
+  {
+    "model": "LightGBM",
+    "val_mae": {
+      "pm25_d30": 8.706830978393555,
+      "pm25_d60": 11.549975395202637,
+      "co2_d30": 32.816192626953125,
+      "co2_d60": 43.97662353515625
+    },
+    "test_mae": {
+      "pm25_d30": 10.299139022827148,
+      "pm25_d60": 13.687867164611816,
+      "co2_d30": 44.91570281982422,
+      "co2_d60": 61.05156707763672
+    },
+    "selection_val_mean_ratio": 0.7980314493179321,
+    "files": [
+      "models\\stage1_candidates\\forecast\\pm25_d30.onnx",
+      "models\\stage1_candidates\\forecast\\pm25_d60.onnx",
+      "models\\stage1_candidates\\forecast\\co2_d30.onnx",
+      "models\\stage1_candidates\\forecast\\co2_d60.onnx"
+    ],
+    "model_bytes": 11493017,
+    "trees": [
+      1326,
+      774,
+      1273,
+      1598
+    ],
+    "n_features": 45,
+    "benchmark": {
+      "n": 1000,
+      "warmup": 100,
+      "p50_us": 723.3,
+      "p95_us": 950.0299999999999,
+      "p99_us": 1230.5789999999997,
+      "process_rss_before_load_bytes": 73977856,
+      "process_rss_after_load_bytes": 133373952,
+      "load_rss_delta_bytes": 59396096,
+      "provider": "CPUExecutionProvider",
+      "threads": 1,
+      "hardware": "local x86 Windows laptop, not ESP32",
+      "model_bytes": 11493017
+    }
+  },
+  {
+    "model": "GRU",
+    "val_mae": {
+      "pm25_d30": 9.045982360839844,
+      "pm25_d60": 11.991963386535645,
+      "co2_d30": 35.7783203125,
+      "co2_d60": 48.06856918334961
+    },
+    "test_mae": {
+      "pm25_d30": 11.261515617370605,
+      "pm25_d60": 15.124682426452637,
+      "co2_d30": 48.171749114990234,
+      "co2_d60": 64.92049407958984
+    },
+    "selection_val_mean_ratio": 0.8505146503448486,
+    "files": [
+      "models\\stage1_candidates\\forecast\\gru.onnx"
+    ],
+    "model_bytes": 6675,
+    "params": 1524,
+    "epochs": 20,
+    "onnx_max_abs_error": 1.621246337890625e-05,
+    "benchmark": {
+      "n": 1000,
+      "warmup": 100,
+      "p50_us": 54.849999999999994,
+      "p95_us": 74.41499999999999,
+      "p99_us": 111.66699999999993,
+      "process_rss_before_load_bytes": 74018816,
+      "process_rss_after_load_bytes": 80609280,
+      "load_rss_delta_bytes": 6590464,
+      "provider": "CPUExecutionProvider",
+      "threads": 1,
+      "hardware": "local x86 Windows laptop, not ESP32",
+      "model_bytes": 6675
+    }
+  },
+  {
+    "model": "LSTM",
+    "val_mae": {
+      "pm25_d30": 9.38351058959961,
+      "pm25_d60": 12.474499702453613,
+      "co2_d30": 34.81995391845703,
+      "co2_d60": 47.3576774597168
+    },
+    "test_mae": {
+      "pm25_d30": 11.676928520202637,
+      "pm25_d60": 15.169923782348633,
+      "co2_d30": 47.50700759887695,
+      "co2_d60": 64.92536926269531
+    },
+    "selection_val_mean_ratio": 0.8568031787872314,
+    "files": [
+      "models\\stage1_candidates\\forecast\\lstm.onnx"
+    ],
+    "model_bytes": 8192,
+    "params": 1844,
+    "epochs": 14,
+    "onnx_max_abs_error": 1.239776611328125e-05,
+    "benchmark": {
+      "n": 1000,
+      "warmup": 100,
+      "p50_us": 47.8,
+      "p95_us": 55.60999999999999,
+      "p99_us": 70.0,
+      "process_rss_before_load_bytes": 73687040,
+      "process_rss_after_load_bytes": 80281600,
+      "load_rss_delta_bytes": 6594560,
+      "provider": "CPUExecutionProvider",
+      "threads": 1,
+      "hardware": "local x86 Windows laptop, not ESP32",
+      "model_bytes": 8192
+    }
+  },
+  {
+    "model": "CNN1D",
+    "val_mae": {
+      "pm25_d30": 9.908348083496094,
+      "pm25_d60": 13.185691833496094,
+      "co2_d30": 34.91433334350586,
+      "co2_d60": 47.728851318359375
+    },
+    "test_mae": {
+      "pm25_d30": 11.781835556030273,
+      "pm25_d60": 15.764081001281738,
+      "co2_d30": 46.574913024902344,
+      "co2_d60": 64.10799407958984
+    },
+    "selection_val_mean_ratio": 0.8827802538871765,
+    "files": [
+      "models\\stage1_candidates\\forecast\\cnn1d.onnx"
+    ],
+    "model_bytes": 9445,
+    "params": 2164,
+    "epochs": 20,
+    "onnx_max_abs_error": 9.775161743164062e-06,
+    "benchmark": {
+      "n": 1000,
+      "warmup": 100,
+      "p50_us": 28.8,
+      "p95_us": 33.5,
+      "p99_us": 52.31899999999998,
+      "process_rss_before_load_bytes": 73801728,
+      "process_rss_after_load_bytes": 80367616,
+      "load_rss_delta_bytes": 6565888,
+      "provider": "CPUExecutionProvider",
+      "threads": 1,
+      "hardware": "local x86 Windows laptop, not ESP32",
+      "model_bytes": 9445
+    }
+  }
+]

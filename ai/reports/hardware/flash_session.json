@@ -1,0 +1,20 @@
+{
+  "chip": "ESP32-S3 revision v0.2",
+  "port": "COM5",
+  "detected_flash_mb": 16,
+  "detected_embedded_psram_mb": 8,
+  "written_offsets": {
+    "bootloader.bin": "0x0",
+    "partitions.bin": "0x8000",
+    "firmware.bin": "0x10000"
+  },
+  "write_hash_verified_files": 3,
+  "backup_path": "firmware\\device_pre_ai_COM5_20261215.bin",
+  "backup_region": "0x0..0x5ffff inclusive; not a full 16MB dump",
+  "backup_bytes": 393216,
+  "backup_sha256": "14188bcd3b0bc4816f3027b9634a00538cb48c5d7fdfac39ab580e64f53a3af3",
+  "firmware_file_sha256": "de3997711ca0ed8a147b6d85f0815ac3daa1a2bd6cab9b00a509caf0e706066a",
+  "runtime_smoke_passed": true,
+  "live_sensor_tested": false,
+  "model_quality_approval_changed": false
+}

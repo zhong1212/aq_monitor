@@ -1,0 +1,67 @@
+{
+  "team_contract_unit_tests_passed": 10,
+  "host_C_functional_cases_passed": 38,
+  "feature_parity_rings": 53,
+  "edge_bundle_hashes_passed": 8,
+  "edge_host_golden_vectors_per_model": 20,
+  "offline_forecast_matches_original_runtime": true,
+  "broker_connection_tested": false,
+  "messages_published": 0,
+  "shared_teammate_files_modified": false,
+  "new_adapter_forecast": {
+    "schema": "aq-v2",
+    "ts": "2023-06-24T02:55:00+07:00",
+    "generated_at": "2026-12-15T18:47:26+07:00",
+    "valid_until": "2023-06-24T02:58:00+07:00",
+    "horizon_min": [
+      30,
+      60
+    ],
+    "pm25": [
+      40.6,
+      39.16
+    ],
+    "co2": [
+      499.03,
+      500.77
+    ],
+    "model": "LightGBM",
+    "policy": {
+      "pm25_d30": "model",
+      "pm25_d60": "model",
+      "co2_d30": "model",
+      "co2_d60": "model"
+    },
+    "source_scope": "DALTON official Processed, per-site chronological holdout",
+    "calibrated_p_exceed_available": false
+  },
+  "runtime_versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "onnxruntime": "1.32.0",
+    "paho-mqtt": "2.2.0",
+    "tzdata": "2026.6"
+  },
+  "model_artifact_sha256": {
+    "models/edge_candidate/anomaly_config.json": "ebd2ba6f0aa88418f68c37e79c011102f450c432d436100575d12538c6f0e7ae",
+    "models/edge_candidate/anomaly_int8.tflite": "f075baa544a3a717744c8e94db207ab02835ef5dececd549ba29bcfeb2c51220",
+    "models/edge_candidate/anomaly_smoke_vectors.bin": "adeef4daa6249cca1004cd91654ddb45221b090fb6c34c4c05fd4d3bbd4379c8",
+    "models/edge_candidate/anomaly_smoke_vectors.npz": "d0a245731c372254efbcca6a781cacb56fd58793bb429c7b06358cdd00c09b05",
+    "models/edge_candidate/manifest.json": "158e8459b32cad0a6c5f3d5fa93453521ce84f4b5c9d4182cacc08616a9865e0",
+    "models/edge_candidate/rca_config.json": "35977a404b28c06e309e337b98ee97dc6f4aaefd109081f6e80d7206f8037c75",
+    "models/edge_candidate/rca_int8.tflite": "7b2838e7942e7c080108de9b0040427ab6666bd76baa60ef4dad8e208fe56b68",
+    "models/edge_candidate/rca_smoke_vectors.bin": "505c7ef4e79cc9c1ceeb80060b815d539d0ecc488f5a701bf0b09d64440d56ab",
+    "models/edge_candidate/rca_smoke_vectors.npz": "7d10ee191fa0a944e84cdb830ec8dde104b0510461b75909ca60d6ff53da032a",
+    "models/cloud_selected/co2_d30.onnx": "006362a24728a8e118ee4bc6f75d3af4baa7ccc10ba7dc9c1baf8eb2cc6c05a1",
+    "models/cloud_selected/co2_d30.txt": "2d34d82c5e0e476a4f5284592574114d02ab9f1d2da7af6b60bede69fac5a9ea",
+    "models/cloud_selected/co2_d60.onnx": "f1c1a3379fe3631afc0ed7b56248a78e9bde0947770552d6fe4444b31edf413f",
+    "models/cloud_selected/co2_d60.txt": "39fa1c066762d7d0c22dfc03157a17344d61ad6ce6d51f9c2b55b836e45f0919",
+    "models/cloud_selected/config.json": "4ea2a0cc16cba5919fbaa1917c5f76abf00b0c62cb85aa5375c55713e578b4fc",
+    "models/cloud_selected/final_benchmark.json": "0c1a5b429e65ed556fc80be151f64d3202c7c3295f35b3d841d5a5bdc002a442",
+    "models/cloud_selected/final_bench_input.npz": "5f1f76fd677afc1ea5fff7ff2b9a4ccc94f777014d852f65d96bdecd85b15b3a",
+    "models/cloud_selected/pm25_d30.onnx": "a90f25dcec9100abe9b49d9f9d88c5d16e5ca8f8829a0358ce66ddb49d941fb2",
+    "models/cloud_selected/pm25_d30.txt": "5b51d068b5a9724edc45fc18579fce1cb1bf84d07b4bd97fa6e5333e1d60d229",
+    "models/cloud_selected/pm25_d60.onnx": "f5500274f970816b9fe96656d92d5dc53c36444ad3d1cddf272eec865286ee84",
+    "models/cloud_selected/pm25_d60.txt": "d7d58f9196a7f5355d7b388362ac65442cd1357d12c699c3fd633ff488633907"
+  }
+}

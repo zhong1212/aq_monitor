@@ -1,0 +1,108 @@
+{
+  "calibration": {
+    "point": {
+      "AE_V1": {
+        "precision": 0.9535864978902954,
+        "recall": 0.1648431801604668,
+        "f1": 0.2810945273631841,
+        "f2": 0.1975179164481734,
+        "quiet_flag_rate": 0.01950354609929078
+      },
+      "Positive_energy": {
+        "precision": 0.9521739130434783,
+        "recall": 0.15973741794310722,
+        "f1": 0.273579013116802,
+        "f2": 0.19163458172908646,
+        "quiet_flag_rate": 0.01950354609929078
+      },
+      "MLP_supervised_reference": {
+        "precision": 0.9519650655021834,
+        "recall": 0.15900802334062727,
+        "f1": 0.2725,
+        "f2": 0.190792928408892,
+        "quiet_flag_rate": 0.01950354609929078
+      }
+    },
+    "sites_with_positive_labels": 7,
+    "sites_with_quiet_labels": 1,
+    "paired_AE_minus_energy": {
+      "f1": {
+        "low": -0.07553499858033662,
+        "high": 0.16481770391915182,
+        "valid_bootstrap": 5000
+      },
+      "f2": {
+        "low": -0.05720410401371828,
+        "high": 0.14480699828832932,
+        "valid_bootstrap": 5000
+      },
+      "recall": {
+        "low": -0.04910270691767851,
+        "high": 0.13231513702437403,
+        "valid_bootstrap": 5000
+      },
+      "precision": {
+        "low": -0.024579008378931965,
+        "high": 0.03559575174244933,
+        "valid_bootstrap": 4998
+      }
+    },
+    "interval_scope": "conditional on fixed thresholds and observed weak labels; calibration is not independent of threshold/model selection",
+    "population_false_alarm_generalization_supported": false,
+    "equivalence_established": false,
+    "actual_forward_quiet_budgets_differ": false
+  },
+  "forward_validation": {
+    "point": {
+      "AE_V1": {
+        "precision": 0.9230769230769231,
+        "recall": 0.14649033570701933,
+        "f1": 0.2528533801580334,
+        "f2": 0.1761252446183953,
+        "quiet_flag_rate": 0.06060606060606061
+      },
+      "Positive_energy": {
+        "precision": 0.8389830508474576,
+        "recall": 0.20142421159715157,
+        "f1": 0.324856439704676,
+        "f2": 0.2375239923224568,
+        "quiet_flag_rate": 0.1919191919191919
+      },
+      "MLP_supervised_reference": {
+        "precision": 1.0,
+        "recall": 0.16480162767039674,
+        "f1": 0.28296943231441046,
+        "f2": 0.1978505129457743,
+        "quiet_flag_rate": 0.0
+      }
+    },
+    "sites_with_positive_labels": 6,
+    "sites_with_quiet_labels": 1,
+    "paired_AE_minus_energy": {
+      "f1": {
+        "low": -0.11402325339478755,
+        "high": -0.006153310306794724,
+        "valid_bootstrap": 4997
+      },
+      "f2": {
+        "low": -0.09951270206388735,
+        "high": -0.005252061805866959,
+        "valid_bootstrap": 4997
+      },
+      "recall": {
+        "low": -0.08988764044943817,
+        "high": -0.004716981132075471,
+        "valid_bootstrap": 4997
+      },
+      "precision": {
+        "low": 0.0,
+        "high": 0.15149114813996747,
+        "valid_bootstrap": 4997
+      }
+    },
+    "interval_scope": "conditional on fixed thresholds and observed weak labels; calibration is not independent of threshold/model selection",
+    "population_false_alarm_generalization_supported": false,
+    "equivalence_established": false,
+    "actual_forward_quiet_budgets_differ": true
+  }
+}

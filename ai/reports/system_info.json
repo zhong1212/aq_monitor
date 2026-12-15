@@ -1,0 +1,26 @@
+{
+  "recorded_at_utc": "2026-12-15T07:14:14.522179+00:00",
+  "os": "Windows-11-10.0.26300-SP0",
+  "arch": "AMD64",
+  "cpu": "AMD Ryzen 5 40 with Radeon Graphics            ",
+  "logical_cpus": 8,
+  "physical_cpus": 4,
+  "ram_total_bytes": 16407719936,
+  "python": "3.12.16 (main, Dec  8 2026, 22:33:02) [MSC v.1944 64 bit (AMD64)]",
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "lightgbm": "4.7.0",
+    "tensorflow-cpu": "2.22.0",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0",
+    "onnxmltools": "1.17.0",
+    "platformio": "6.2.0",
+    "ziglang": "0.17.1"
+  },
+  "train_threads": 4,
+  "onnx_inference_threads": 1,
+  "cpu_frequency_pinned": false,
+  "gpu_used": false
+}

@@ -1,0 +1,21 @@
+{
+  "ae": {
+    "n_rings": 53,
+    "n_features": 60,
+    "max_abs_error": 0.0,
+    "passed": true,
+    "tolerance": "1e-5 + 1e-4 * abs(reference)"
+  },
+  "rca": {
+    "n_rings": 53,
+    "n_features": 21,
+    "max_abs_error": 1.4661948171124095e-06,
+    "passed": true,
+    "tolerance": "1e-5 + 1e-4 * abs(reference)"
+  },
+  "fast_check": {
+    "pms_fault_does_not_suppress_scd_alert": true,
+    "thresholds": "functional test only, not health thresholds",
+    "trigger_bits": 28
+  }
+}

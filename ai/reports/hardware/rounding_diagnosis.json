@@ -1,0 +1,595 @@
+{
+  "scope": "20 saved RCA golden inputs; FC intermediates, not medical accuracy",
+  "single_rounding": {
+    "max_FC_error_lsb": 0,
+    "mismatching_FC_outputs": 0,
+    "rows": [
+      {
+        "sample": 0,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 0,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 1,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 1,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 2,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 2,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 3,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 3,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 4,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 4,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 5,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 5,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 6,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 6,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 7,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 7,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 8,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 8,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 9,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 9,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 10,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 10,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 11,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 11,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 12,
+        "FC_layer": 0,
+        "max_lsb": 0,
+        "expected": [
+          -128,
+          -123,
+          -128,
+          -92,
+          -128,
+          -113,
+          -128,
+          -95,
+          -128,
+          -128,
+          -128,
+          -128,
+          -128,
+          -121,
+          -128,
+          -128
+        ],
+        "emulated": [
+          -128,
+          -123,
+          -128,
+          -92,
+          -128,
+          -113,
+          -128,
+          -95,
+          -128,
+          -128,
+          -128,
+          -128,
+          -128,
+          -121,
+          -128,
+          -128
+        ]
+      },
+      {
+        "sample": 12,
+        "FC_layer": 1,
+        "max_lsb": 0,
+        "expected": [
+          71,
+          63,
+          36,
+          59,
+          37,
+          31,
+          35
+        ],
+        "emulated": [
+          71,
+          63,
+          36,
+          59,
+          37,
+          31,
+          35
+        ]
+      },
+      {
+        "sample": 13,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 13,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 14,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 14,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 15,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 15,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 16,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 16,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 17,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 17,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 18,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 18,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 19,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 19,
+        "FC_layer": 1,
+        "max_lsb": 0
+      }
+    ]
+  },
+  "double_rounding": {
+    "max_FC_error_lsb": 1,
+    "mismatching_FC_outputs": 5,
+    "rows": [
+      {
+        "sample": 0,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 0,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 1,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 1,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 2,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 2,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 3,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 3,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 4,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 4,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 5,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 5,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 6,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 6,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 7,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 7,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 8,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 8,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 9,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 9,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 10,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 10,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 11,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 11,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 12,
+        "FC_layer": 0,
+        "max_lsb": 1,
+        "expected": [
+          -128,
+          -123,
+          -128,
+          -92,
+          -128,
+          -113,
+          -128,
+          -95,
+          -128,
+          -128,
+          -128,
+          -128,
+          -128,
+          -121,
+          -128,
+          -128
+        ],
+        "emulated": [
+          -128,
+          -123,
+          -128,
+          -92,
+          -128,
+          -112,
+          -128,
+          -95,
+          -128,
+          -128,
+          -128,
+          -128,
+          -128,
+          -121,
+          -128,
+          -128
+        ]
+      },
+      {
+        "sample": 12,
+        "FC_layer": 1,
+        "max_lsb": 1,
+        "expected": [
+          71,
+          63,
+          36,
+          59,
+          37,
+          31,
+          35
+        ],
+        "emulated": [
+          70,
+          63,
+          36,
+          59,
+          36,
+          30,
+          35
+        ]
+      },
+      {
+        "sample": 13,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 13,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 14,
+        "FC_layer": 0,
+        "max_lsb": 1,
+        "expected": [
+          -128,
+          -126,
+          -128,
+          -96,
+          -128,
+          -112,
+          -128,
+          -96,
+          -128,
+          -128,
+          -128,
+          -128,
+          -128,
+          -119,
+          -128,
+          -125
+        ],
+        "emulated": [
+          -128,
+          -125,
+          -128,
+          -96,
+          -128,
+          -112,
+          -128,
+          -96,
+          -128,
+          -128,
+          -128,
+          -128,
+          -128,
+          -119,
+          -128,
+          -125
+        ]
+      },
+      {
+        "sample": 14,
+        "FC_layer": 1,
+        "max_lsb": 1,
+        "expected": [
+          70,
+          63,
+          37,
+          58,
+          38,
+          31,
+          36
+        ],
+        "emulated": [
+          70,
+          63,
+          37,
+          58,
+          37,
+          31,
+          36
+        ]
+      },
+      {
+        "sample": 15,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 15,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 16,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 16,
+        "FC_layer": 1,
+        "max_lsb": 1,
+        "expected": [
+          70,
+          64,
+          37,
+          60,
+          37,
+          32,
+          37
+        ],
+        "emulated": [
+          70,
+          64,
+          37,
+          60,
+          37,
+          31,
+          37
+        ]
+      },
+      {
+        "sample": 17,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 17,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 18,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 18,
+        "FC_layer": 1,
+        "max_lsb": 0
+      },
+      {
+        "sample": 19,
+        "FC_layer": 0,
+        "max_lsb": 0
+      },
+      {
+        "sample": 19,
+        "FC_layer": 1,
+        "max_lsb": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+﻿review_id,partition,site,sensor,origin_local,annotation_anchor_local,selection_reason,activity_hint,clock_timezone_assumption,pm_event_label,co2_event_label,heat_event_label,sensor_fault_label,event_start_local,event_end_local,reviewer,notes
+R01,train,H1,45_Parent_room,2023-05-29 11:30:00,2023-05-29 11:27:24,activity_hint_nau_an,cooking rice,Asia/Kolkata,,,,,,,,
+R02,train,H1,45_Parent_room,2023-06-02 16:50:00,2023-06-02 16:36:47,activity_hint_nau_an,making tea,Asia/Kolkata,,,,,,,,
+R03,train,H1,42_Bedroom_beside,2023-05-30 19:06:00,2023-05-30 18:47:28,activity_hint_khoi_dot,lighting dhup stick,Asia/Kolkata,,,,,,,,
+R04,train,H8,84_Dinning_fridge,2023-05-07 08:30:00,2023-05-07 08:23:00,activity_hint_khoi_dot,burning light candle sticks,Asia/Kolkata,,,,,,,,
+R05,train,H1,45_Parent_room,2023-06-03 07:12:00,2023-06-03 07:10:32,activity_hint_bui_tho,sweeping house,Asia/Kolkata,,,,,,,,
+R06,train,H1,43_Dining_left,2023-05-28 07:48:00,2023-05-28 07:38:11,activity_hint_bui_tho,sweeping house,Asia/Kolkata,,,,,,,,
+R07,train,H2,17_Blue_room_bedside,2023-04-17 11:30:00,2023-04-17 11:00:46,activity_hint_dong_nguoi,attending meeting at the red room,Asia/Kolkata,,,,,,,,
+R08,train,H1,41_Kitchen,2023-05-31 22:47:00,2023-05-31 22:29:16,annotated_quiet_hint,going to sleep,Asia/Kolkata,,,,,,,,
+R09,train,R1,54_Desk4,2023-06-06 11:35:00,2023-06-06 11:25:05,annotated_quiet_hint,return to lab,Asia/Kolkata,,,,,,,,
+R10,train,H4,13_Kitchen,2023-10-20 17:54:00,2023-10-20 17:54:00,high_co2_candidate,,Asia/Kolkata,,,,,,,,
+R11,train,H1,41_Kitchen,2023-06-16 17:04:00,2023-06-16 17:04:00,high_temperature_candidate,,Asia/Kolkata,,,,,,,,
