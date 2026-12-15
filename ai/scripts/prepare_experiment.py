@@ -1,9 +1,3 @@
-"""Prepare a frozen, reproducible DALTON experiment before model fitting.
-
-Primary split is chronological WITHIN SITE, shared by all sensors of that site.
-60-min forecast purge + 15-min boundary margin for upstream interpolation.
-DALTON annotations are activity start points, NOT complete anomaly ground truth.
-"""
 import json,hashlib,re,sys,os
 from pathlib import Path
 import numpy as np
