@@ -42,9 +42,7 @@ MAE trên tập test sau khi giảm nhẹ LightGBM:
 | CO2 +30 phút (ppm) | 50,64 | 45,21 |
 | CO2 +60 phút (ppm) | 72,56 | 61,48 |
 
-Hai model INT8 đã nạp thử trên ESP32-S3: Autoencoder 10.776 byte, MLP nguyên nhân 3.088 byte. Thời gian p95 lần lượt 315 us và 75 us. Bản đo dùng dữ liệu ghi sẵn, chưa ghép sensor/OLED/Wi-Fi đầy đủ; xem [kết quả đo bo](docs/AI_E9_Ket_qua_do_ESP32S3.md).
 
-Phát hiện bất thường vẫn cần cải thiện: cấu hình AE đang giữ có recall test 6,24% trên nhãn hoạt động yếu. MLP nguyên nhân đạt macro-F1 0,312 và mới có đủ dữ liệu cho nấu ăn, khói/đốt, bụi thô. Cần thêm nhãn sự kiện thực tế trước khi đánh giá cảnh báo sức khỏe.
 
 ## Việc còn lại
 
