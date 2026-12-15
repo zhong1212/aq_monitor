@@ -1,15 +1,25 @@
-# Cloud/laptop runtime AI_E9
+# Chạy dự báo
 
-Không chạy Python trên ESP32. `forecast_worker.py` là worker MQTT riêng, nhận `aq/+/minute`, giữ 80 mốc liên tục và phát `aq/{device}/forecast`. Model đã được chọn/nén, không fit lại trong worker. Không dùng FastAPI hay SQLite.
+`team_forecast_worker.py` nhận dữ liệu phút ở `aq/sensor/minute`, chạy bốn model ONNX và gửi kết quả vào `aq/forecast`. Topic và payload theo [hợp đồng của nhóm](../../docs/mqtt_contract.md).
+
+Từ thư mục `ai/`:
 
 ```powershell
-.\.venv\Scripts\python.exe cloud/forecast_worker.py --broker localhost --timezone Asia/Ho_Chi_Minh
+.\.venv\Scripts\python.exe cloud/team_forecast_worker.py --broker 127.0.0.1 --port 1883
 ```
 
-Đây là lệnh thử với broker nội bộ. Tích hợp broker cloud có TLS/xác thực theo hạ tầng team trước khi triển khai. Worker hiện không ghi storage dài hạn hay gửi push; các dịch vụ đó thuộc bước tích hợp cloud/app.
+Cần 80 phút hợp lệ liên tục. Dữ liệu thiếu hoặc sensor báo lỗi thì buffer tích lũy lại. Phần này chạy trên máy tính, không chạy Python trên ESP.
 
-Replay DALTON dùng `--timezone Asia/Kolkata` để giữ cách diễn giải timestamp và giờ sin/cos của benchmark. Thiết bị ở Việt Nam dùng giờ địa phương `Asia/Ho_Chi_Minh`, cần đánh giá lại trên dữ liệu máy nhóm. Không thay giờ UNIX bằng giờ máy tính khi replay. Dữ liệu lịch sử phát forecast đã hết TTL là điều bình thường; UI phải kiểm `valid_until`, kể cả message MQTT retained.
+Chạy thử bằng dữ liệu có sẵn, không dùng MQTT:
 
-`rca_runtime.py` là callable cloud. Chỉ gọi với `active_alert=True` khi đã có bất thường/trigger thực sự; lúc idle trả `khong_ro`, confidence 0. Chặn các lớp chưa có đủ dữ liệu bằng mask, giữ evidence có đơn vị. Softmax/confidence hiện chưa hiệu chuẩn, không gọi là xác suất nguyên nhân vật lý chắc chắn.
+```powershell
+.\.venv\Scripts\python.exe cloud/team_forecast_worker.py --offline-replay data/replay/team_recorded_minute.jsonl --timezone Asia/Kolkata
+```
 
-Chạy `scripts/verify_cloud_export.py` để kiểm schema/finite trên fixture ghi nhận, không publish broker. `scripts/verify_selected_cloud_onnx.py` chấm parity ONNX/native trên 512 vector. Kết quả chất lượng vẫn lấy từ split đã khóa, không dùng smoke test thay MAE/F1.
+Replay DALTON dùng `Asia/Kolkata`; dữ liệu máy nhóm ở Việt Nam dùng mặc định `Asia/Ho_Chi_Minh`. Kết quả replay có thời gian cũ nên TTL đã hết hạn.
+
+`forecast_worker.py` chứa `ForecastRuntime` và worker cũ với topic `aq/<device>/minute`. Khi nối theo topic chung thì dùng `team_forecast_worker.py`.
+
+`rca_runtime.py` là phần gợi ý nguyên nhân. Chỉ gọi với `active_alert=True` khi đã có trigger; lúc bình thường trả `khong_ro`. Confidence chưa hiệu chuẩn và các lớp thiếu nhãn chưa được hỗ trợ đầy đủ.
+
+Worker chưa lưu lịch sử hoặc gửi push. Kết nối broker/Pi/dashboard vẫn cần thử khi ghép hệ thống. Xem thêm [hướng dẫn chạy và ghép](../docs/chay_va_ghep_nhom.md).
