@@ -1,4 +1,4 @@
-# Người 3 - AI, model nhúng và chuẩn bị OTA
+ AI, model nhúng và chuẩn bị OTA
 
 Phụ trách: Trần Bá Anh Hào. Thư mục này chứa phần AI_E9 để làm việc cùng repo nhóm; mã web, driver, deploy và hợp đồng topic của Người 4 được giữ nguyên.
 
