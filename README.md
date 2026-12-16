@@ -8,11 +8,18 @@ Quét mã QR:
 
 <img src="docs/qr.png" width="220" alt="QR mở app">
 
-hoặc mở: <https://raw.githack.com/zhong1212/aq_monitor/nguoi4/app-demo/index.html>
+hoặc mở: <https://qoquetoi666666.github.io/airguard-e9-app/>
 
-App được phục vụ trực tiếp từ nhánh `nguoi4/app-demo` qua dịch vụ raw.githack.com. Lần đầu mở, raw.githack hiện trang "One more step": bấm **Open the page** để vào app. Trên điện thoại có thể chọn "Thêm vào màn hình chính" để dùng như một app.
+Trên điện thoại có thể chọn "Thêm vào màn hình chính" để dùng như một app.
 
-> Nếu chủ repo bật GitHub Pages (Settings → Pages → Branch `nguoi4/app-demo`, thư mục `/`), app có thêm địa chỉ `https://zhong1212.github.io/aq_monitor/`. Khi đó tạo lại QR theo địa chỉ mới.
+| Nơi | Vai trò |
+|---|---|
+| [zhong1212/aq_monitor](https://github.com/zhong1212/aq_monitor/tree/nguoi4/app-demo), nhánh `nguoi4/app-demo` | Mã nguồn trong repo nhóm |
+| [Qoquetoi666666/airguard-e9-app](https://github.com/Qoquetoi666666/airguard-e9-app), nhánh `main` | Bản sao để chạy GitHub Pages (địa chỉ của QR) |
+
+Hai nơi có cùng nội dung. Sửa ở một nơi thì đẩy lên cả hai:
+`git push origin nguoi4/app-demo && git push pages nguoi4/app-demo:main`.
+Dự phòng: <https://raw.githack.com/zhong1212/aq_monitor/nguoi4/app-demo/index.html> (lần đầu bấm "Open the page").
 
 ## Demo nhanh (tab "Mô phỏng")
 
