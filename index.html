@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#003466">
+<meta name="description" content="AirGuard-E9 – giám sát chất lượng không khí và cảnh báo sớm bụi mịn (bản demo mô phỏng, dùng lại được với ESP32-S3).">
+<title>AirGuard-E9 – Giám sát chất lượng không khí</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <b>AirGuard-E9</b>
+    <span>Giám sát chất lượng không khí</span>
+  </div>
+  <span id="srcPill" class="pill">…</span>
+  <span id="brokerPill" class="pill bad">MQTT</span>
+  <button id="qrBtn" class="pill qr-btn" title="Mở trên điện thoại">QR</button>
+</header>
+<div id="simStrip" class="sim-strip" hidden>
+  <b>CHẾ ĐỘ MÔ PHỎNG</b> · dữ liệu giả lập trong trình duyệt, không phải số đo thật ·
+  <span id="simClock">--:--</span> · <span id="simSpeed"></span>
+</div>
+
+<nav id="tabs">
+  <button data-tab="tong-quan" class="active"><i>◎</i>Tổng quan</button>
+  <button data-tab="bieu-do"><i>∿</i>Biểu đồ</button>
+  <button data-tab="bat-thuong"><i>!</i>Sự kiện<em id="evBadge" hidden></em></button>
+  <button data-tab="cai-dat"><i>⚙</i>Cài đặt</button>
+  <button data-tab="mo-phong" id="simTabBtn" hidden><i>▶</i>Mô phỏng</button>
+</nav>
+
+<main>
+  <!-- ======== TỔNG QUAN ======== -->
+  <section id="tong-quan" class="active">
+    <div id="banner" class="banner">
+      <div class="banner-top">
+        <div>
+          <div class="banner-k">Cấp độ chung (aq/state)</div>
+          <div class="banner-v" id="lvName">Đang chờ dữ liệu…</div>
+          <div class="banner-k" id="lvWorst"></div>
+        </div>
+        <div class="alert-chip" id="lvAlert">—</div>
+      </div>
+      <div class="advice" id="advice"></div>
+    </div>
+    <div class="grid" id="cards"></div>
+    <div class="box" id="fcBox">
+      <h3>Dự báo (aq/forecast)</h3>
+      <div id="forecast" class="muted">Chưa có dự báo.</div>
+    </div>
+    <div class="box">
+      <h3>Thiết bị</h3>
+      <div id="services" class="muted">—</div>
+    </div>
+  </section>
+
+  <!-- ======== BIỂU ĐỒ ======== -->
+  <section id="bieu-do">
+    <div class="box">
+      <div class="row">
+        <select id="metric">
+          <option value="pm25">PM2.5 (µg/m³)</option><option value="pm10">PM10 (µg/m³)</option>
+          <option value="co2">CO₂ (ppm)</option><option value="temp">Nhiệt độ (°C)</option><option value="rh">Độ ẩm (%RH)</option>
+        </select>
+        <select id="hours"><option value="1">1 giờ</option><option value="6">6 giờ</option><option value="24" selected>24 giờ</option></select>
+        <span class="muted" id="histInfo"></span>
+      </div>
+      <div class="chart-wrap"><canvas id="chart"></canvas></div>
+      <div class="muted">Nét liền: lịch sử theo phút (GET /api/history, thiết bị giữ 24 h trong RAM). Nét đứt: dự báo +30/+60 phút mới nhất. Vạch cam: ngưỡng cảnh báo của profile.</div>
+    </div>
+  </section>
+
+  <!-- ======== SỰ KIỆN ======== -->
+  <section id="bat-thuong">
+    <div class="box">
+      <h3>Sự kiện bất thường (aq/anomaly)</h3>
+      <div id="events" class="muted">Chưa có sự kiện.</div>
+      <div class="muted">Bấm Đúng/Sai để gán nhãn (POST /api/anomalies/feedback). Thiết bị giữ 16 sự kiện gần nhất.</div>
+    </div>
+  </section>
+
+  <!-- ======== CÀI ĐẶT ======== -->
+  <section id="cai-dat">
+    <div class="box">
+      <h3>Profile người dùng</h3>
+      <div class="row">
+        <select id="profile"></select>
+        <button class="act" id="saveProfile">Áp dụng</button>
+      </div>
+      <div id="profileMsg" class="muted"></div>
+      <div class="muted" id="profileNote"></div>
+    </div>
+    <div class="box">
+      <h3>Cập nhật mô hình AI</h3>
+      <div class="row"><button class="act" id="otaCheck">Kiểm tra cập nhật</button><span id="otaMsg" class="muted"></span></div>
+    </div>
+    <div class="box">
+      <h3>Nguồn dữ liệu</h3>
+      <div id="srcInfo" class="muted"></div>
+      <div class="row" style="margin-top:8px">
+        <input id="hostIn" type="url" placeholder="http://192.168.1.50" inputmode="url">
+        <button class="act" id="useDevice">Kết nối ESP32</button>
+        <button class="act ghost" id="useSim">Dùng mô phỏng</button>
+      </div>
+      <div class="muted">Khi có bo: nạp app này vào ESP32 rồi mở http://&lt;IP của bo&gt;/ – app tự nhận ra thiết bị thật. Trang https (GitHub Pages) không gọi được địa chỉ http trong mạng LAN do trình duyệt chặn nội dung hỗn hợp.</div>
+    </div>
+    <div class="box">
+      <h3>Mở trên điện thoại</h3>
+      <div class="qr-row"><img src="icons/qr.svg" alt="Mã QR mở app" class="qr-img"><div class="muted" id="appUrl"></div></div>
+    </div>
+    <div class="box">
+      <h3>Nhật ký bản tin gần nhất</h3>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+
+  <!-- ======== MÔ PHỎNG ======== -->
+  <section id="mo-phong">
+    <div class="box">
+      <h3>Tốc độ mô phỏng</h3>
+      <div class="seg" id="speedSeg">
+        <button data-x="1">x1 (thời gian thật)</button>
+        <button data-x="12">x12 (1 phút / 5 s)</button>
+        <button data-x="60">x60 (1 phút / 1 s)</button>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Tạo tình huống</h3>
+      <div class="btns">
+        <button class="sc" data-src="nau_an">🍳 Nấu ăn</button>
+        <button class="sc" data-src="khoi_dot">🕯️ Đốt hương</button>
+        <button class="sc" data-src="dong_nguoi">👥 Đông người</button>
+        <button class="sc" data-src="bui_tho">🧹 Quét dọn</button>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="tgWindow"> Mở cửa sổ</label>
+        <label><input type="checkbox" id="tgOutdoor"> Ngoài trời ô nhiễm (PM2.5 ≈ 90)</label>
+        <label><input type="checkbox" id="tgFault"> Lỗi cảm biến bụi PMS</label>
+        <label><input type="checkbox" id="tgSound"> Âm thanh + rung khi cảnh báo</label>
+      </div>
+      <div class="row">
+        <button class="act red" id="btnPress">Nhấn nút trên thiết bị (tắt còi)</button>
+        <button class="act ghost" id="btnReset">Đặt lại</button>
+      </div>
+      <div id="simMsg" class="muted"></div>
+      <div id="simActive" class="muted"></div>
+    </div>
+    <div class="box">
+      <h3>Phần nào là mô phỏng?</h3>
+      <ul class="muted note">
+        <li><b>Mô phỏng:</b> số đo cảm biến (mô hình phòng đơn giản), dự báo (<code>forecast-sim</code>: ngoại suy xu hướng 10 phút), phát hiện bất thường và nguyên nhân (<code>anomaly-sim</code>: luật trên mức tăng 3 phút).</li>
+        <li><b>Theo thiết kế của nhóm:</b> 6 cấp độ và ngưỡng, ngưỡng theo 5 profile, máy trạng thái NORMAL → PENDING → ALERT → MUTED/COOLDOWN (debounce 3 phút, cooldown 15 phút, hysteresis 10 %), topic MQTT và REST API.</li>
+        <li><b>Bản thật:</b> AE + RCA INT8 chạy trên ESP32-S3, dự báo LightGBM chạy trên máy chủ. Giao diện này không đổi khi chuyển sang thiết bị thật.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<div id="qrModal" class="modal" hidden>
+  <div class="modal-box">
+    <img src="icons/qr.svg" alt="Mã QR mở app">
+    <div>Quét mã để mở AirGuard-E9 trên điện thoại</div>
+    <button class="act" id="qrClose">Đóng</button>
+  </div>
+</div>
+
+<script src="vendor/chart.umd.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
