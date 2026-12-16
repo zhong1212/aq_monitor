@@ -10,7 +10,7 @@ Quét mã QR:
 
 hoặc mở: <https://raw.githack.com/zhong1212/aq_monitor/nguoi4/app-demo/index.html>
 
-App được phục vụ trực tiếp từ nhánh `nguoi4/app-demo` qua dịch vụ raw.githack.com. Trên điện thoại có thể chọn "Thêm vào màn hình chính" để dùng như một app.
+App được phục vụ trực tiếp từ nhánh `nguoi4/app-demo` qua dịch vụ raw.githack.com. Lần đầu mở, raw.githack hiện trang "One more step": bấm **Open the page** để vào app. Trên điện thoại có thể chọn "Thêm vào màn hình chính" để dùng như một app.
 
 > Nếu chủ repo bật GitHub Pages (Settings → Pages → Branch `nguoi4/app-demo`, thư mục `/`), app có thêm địa chỉ `https://zhong1212.github.io/aq_monitor/`. Khi đó tạo lại QR theo địa chỉ mới.
 
