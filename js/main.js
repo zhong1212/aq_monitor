@@ -13,7 +13,7 @@ import { DeviceBackend } from "./backend/device.js";
 import { startApp } from "./app.js";
 
 async function looksLikeDevice() {
-  if (/github\.io$/.test(location.hostname) || !location.protocol.startsWith("http")) return false;
+  if (/(github\.io|githack\.com)$/.test(location.hostname) || !location.protocol.startsWith("http")) return false;
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 1500);

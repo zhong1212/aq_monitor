@@ -1,7 +1,7 @@
 /* sw.js - Cache tệp tĩnh để app mở được khi mạng chập chờn (PWA).
  * Không bao giờ cache /api/* và /ws (dữ liệu thiết bị phải luôn mới).
  * Đổi VERSION mỗi lần phát hành để điện thoại tải bản mới. */
-const VERSION = "airguard-v1";
+const VERSION = "airguard-v2";
 const ASSETS = [
   "./", "index.html", "css/style.css", "manifest.webmanifest",
   "js/main.js", "js/app.js", "js/config.js",
