@@ -140,7 +140,7 @@ Nếu báo `Failed to connect`: giữ nút BOOT trên bo, nhấn rồi thả nú
 
 ### 6.1. Chạy một mình qua Wi-Fi
 
-Rút cáp máy tính, cắm nguồn 5 V vào mạch. Sau vài giây:
+Rút cáp khỏi máy tính, cắm cáp đó vào cục sạc điện thoại 5 V (từ 1 A) hoặc sạc dự phòng. Bo tự tạo 3,3 V cho các cảm biến qua chân 3V3, không cần nguồn 3,3 V từ máy tính. Không cấp 5 V vào chân 3V3. Sau vài giây:
 
 1. Trên điện thoại, vào Wi-Fi `AirGuard-E9`, mật khẩu `airguard9`. Điện thoại báo không có Internet thì chọn vẫn kết nối.
 2. Mở trình duyệt, gõ `http://192.168.4.1`. Kết quả đúng: trang số liệu giống màn LCD.
@@ -253,6 +253,7 @@ kiem_tra_thiet_bi/nap_firmware.sh
 | Cuối dòng `LỖI pms=0` | PMS không có nguồn 5V hoặc quạt không quay; chân SET bị nối GND; xem dòng `INFO,PMS ...` |
 | `INFO,SCD41 khong tra loi` | dây SDA/SCL nhầm chỗ, SCD41 thiếu nguồn 3V3 |
 | `INFO,SHT31 khong tra loi` | như trên; kiểm tra chân ADDR |
+| Không biết cảm biến nào mất | cắm cáp USB, chạy `kiem_tra_thiet_bi/xem_cam_bien.sh`, lay từng dây xem con nào chuyển sang TẮT; sửa xong nhấn RST |
 | Lúc được lúc lỗi `scd`/`sht` | bus I2C thiếu điện trở kéo lên: thêm 4,7 kΩ từ SDA lên 3V3 và từ SCL lên 3V3 |
 | Màn hình trắng hoặc đen | kiểm tra dây CS, DC, RES, BLK; terminal có dòng `LCD ... san sang` không |
 | Màn hình màu ngược, lệch hoặc lật | chỉnh `LCD_INVERT`, `LCD_X_GAP`, `LCD_MIRROR_X/Y` trong `sensor_check/main/lcd_esp.c` rồi build lại (mục 12) |

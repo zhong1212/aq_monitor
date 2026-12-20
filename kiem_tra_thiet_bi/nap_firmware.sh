@@ -14,4 +14,5 @@ PART="${PART:-$DIR/partition-table.bin}"
 echo "Nạp $(basename "$APP") vào $PORT"
 "$PY" -m esptool --chip esp32s3 -p "$PORT" -b 460800 write-flash 0x0 "$BOOT" 0x8000 "$PART" 0x10000 "$APP"
 echo
-echo "Xong. Bước tiếp: kiem_tra_thiet_bi/chay.sh"
+echo "Xong. Rút cáp, cắm nguồn 5 V, điện thoại vào Wi-Fi AirGuard-E9 (mật khẩu airguard9) rồi mở http://192.168.4.1"
+echo "Xem cảm biến nào đang chạy (vẫn cắm cáp): kiem_tra_thiet_bi/xem_cam_bien.sh"

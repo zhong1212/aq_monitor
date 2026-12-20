@@ -40,6 +40,7 @@ Xong là rút cáp, cắm nguồn ở đâu cũng chạy. Muốn ghi log CSV tr�
 |---|---|
 | `cai_dat.sh` | tạo môi trường Python `.venv` và cài thư viện theo `requirements.txt` (làm một lần) |
 | `nap_firmware.sh` | tự tìm cổng và nạp firmware bản thường; `nap_firmware.sh thu` nạp bản thử còi; `nap_firmware.sh ai` nạp bản đo AI trên chip |
+| `xem_cam_bien.sh` | (cắm cáp USB) mỗi 5 giây in cảm biến nào đang CHẠY, cảm biến nào TẮT, dùng để dò dây lỏng |
 | `chay.sh` | (không bắt buộc) tự tìm cổng, chạy cầu nối, ghi log vào `kiem_tra_thiet_bi/logs/trong_nha.csv`; `chay.sh ngoai_troi` ghi vào file `ngoai_troi.csv` |
 
 Mạch cắm ở cổng khác thì đặt cổng trước khi chạy, ví dụ `PORT=/dev/ttyUSB0 kiem_tra_thiet_bi/chay.sh`. Các mục bên dưới giải thích chi tiết từng bước nếu cần làm bằng tay.
@@ -83,6 +84,7 @@ Mạch cắm ở cổng khác thì đặt cổng trước khi chạy, ví dụ `
 kiem_tra_thiet_bi/
   HUONG_DAN_LAP_RAP.md     hướng dẫn lắp mạch và chạy từ đầu
   cai_dat.sh, nap_firmware.sh, chay.sh   cài đặt, nạp firmware, chạy (mục Dùng nhanh)
+  xem_cam_bien.sh          xem cảm biến nào đang chạy hay tắt, qua cáp USB
   requirements.txt         thư viện Python kèm phiên bản đã chạy được
   requirements-ai.txt      thư viện chạy model INT8 (ai-edge-litert)
   sensor_check/            firmware ESP32-S3 (ESP-IDF 5.3)
@@ -195,6 +197,8 @@ Thành công khi cuối màn hình có `Hash of data verified.`. Nếu báo khô
 Nếu báo `Permission denied` mà chưa đăng xuất ở bước 3, chạy tạm `sudo chmod a+rw $PORT` (mất tác dụng khi rút cáp).
 
 ## 5. Chạy qua Wi-Fi, không cần máy tính
+
+Nguồn: cắm cáp USB-C của bo vào cục sạc điện thoại 5 V (từ 1 A) hoặc sạc dự phòng. Bo tự hạ xuống 3,3 V cho SCD41, SHT31 và màn hình qua chân 3V3; PMS7003 và còi lấy 5 V từ chân 5V. Không cần nối gì với máy tính. Không cấp 5 V vào chân 3V3, không cấp nguồn ngoài vào chân 3V3 hay 5V khi đang cắm USB.
 
 Firmware 2.0 tự làm mọi việc trên ESP32-S3: đọc cảm biến, gom số theo phút, lưu lịch sử (7 ngày nếu bo có PSRAM như N16R8, 24 giờ nếu không), chạy dự báo LightGBM và autoencoder mỗi phút, phát web app. Cắm nguồn 5 V vào cổng USB-C nào cũng được.
 
@@ -477,6 +481,7 @@ Font chữ màn hình được sinh từ DejaVu Sans Mono bằng `sensor_check/t
 | `Cổng 8080 đang bận` | còn một cầu nối khác đang chạy; cầu nối tự chuyển sang 8081, hoặc tắt bản cũ bằng `pkill -f app_bridge.py` |
 | Điện thoại không mở được web app | mở `http://127.0.0.1:8080` trên laptop trước; laptop được mà điện thoại không thì `sudo ufw allow 8080/tcp` và kiểm tra cùng Wi-Fi (không dùng Wi-Fi khách) |
 | Khung AI báo chưa bật model | (cầu nối) thiếu `ai-edge-litert` hoặc chưa thêm `--ai-dir ai` |
+| Một cảm biến lúc chạy lúc tắt | chạy `kiem_tra_thiet_bi/xem_cam_bien.sh`, lay từng dây để tìm dây lỏng; cắm chắc rồi nhấn RST (SCD41, SHT31 chỉ được dò lúc khởi động) |
 | Không thấy Wi-Fi `AirGuard-E9` | mạch chưa nạp firmware 2.0 (cổng USB in `INFO,airguard 2.0`), hoặc nguồn yếu: dùng cục sạc từ 1 A |
 | Vào `AirGuard-E9` nhưng không mở được trang | tắt dữ liệu di động, gõ đúng `http://192.168.4.1` (không phải https) |
 | Trang `/wifi` báo sai mật khẩu hoặc không thấy mạng | kiểm tra mật khẩu; mạng phải là 2.4 GHz; đặt mạch gần router |
