@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài Wi-Fi AirGuard-E9</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f2f4f7; color: #1a1a1a; }
+  main { max-width: 440px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; color: #003466; margin: 8px 0 14px; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  label { display: block; font-size: 14px; color: #555; margin: 10px 0 4px; }
+  select, input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 10px; border: 1px solid #c8ced6; border-radius: 8px; background: #fff; }
+  button { font-size: 16px; padding: 11px 14px; border: 0; border-radius: 8px; cursor: pointer; }
+  .main { background: #003466; color: #fff; width: 100%; margin-top: 14px; }
+  .sub { background: #e4e8ee; color: #003466; }
+  .row { display: flex; gap: 8px; }
+  .row select { flex: 1; }
+  #st { font-size: 15px; line-height: 1.5; }
+  .ok { color: #1d7a34; font-weight: 600; }
+  .bad { color: #b3261e; font-weight: 600; }
+  a { color: #003466; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cài Wi-Fi cho AirGuard-E9</h1>
+  <div class="card"><div id="st">Đang đọc trạng thái...</div></div>
+  <div class="card">
+    <label for="list">Chọn mạng Wi-Fi nhà bạn</label>
+    <div class="row">
+      <select id="list"><option value="">Đang tìm mạng...</option></select>
+      <button class="sub" id="scan" type="button">Tìm lại</button>
+    </div>
+    <label for="ssid">Tên Wi-Fi</label>
+    <input id="ssid" maxlength="32" autocomplete="off" autocapitalize="off">
+    <label for="pass">Mật khẩu</label>
+    <input id="pass" type="password" maxlength="64" autocomplete="off">
+    <button class="main" id="save" type="button">Lưu và kết nối</button>
+    <p><small>Thiết bị chỉ dùng Wi-Fi 2.4 GHz. Mật khẩu được lưu trong bộ nhớ của thiết bị.</small></p>
+  </div>
+  <div class="card row" style="align-items:center;justify-content:space-between">
+    <a href="/">Xem số liệu</a>
+    <button class="sub" id="forget" type="button">Quên Wi-Fi đã lưu</button>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const REASON = { 15: "sai mật khẩu", 2: "sai mật khẩu", 204: "sai mật khẩu", 201: "không thấy mạng này", 205: "không thấy mạng này" };
+
+async function status() {
+  try {
+    const n = await (await fetch("/api/wifi", { cache: "no-store" })).json();
+    let h = "";
+    if (n.sta_connected) {
+      h = '<span class="ok">Đã vào mạng ' + esc(n.sta_ssid) + "</span><br>Địa chỉ trong mạng nhà: <b>http://" + n.sta_ip + "</b><br>" +
+          "Chuyển điện thoại về mạng " + esc(n.sta_ssid) + " rồi mở địa chỉ trên. Địa chỉ này cũng hiện trên màn hình thiết bị.";
+    } else if (n.sta_configured) {
+      h = "Đang vào mạng " + esc(n.sta_ssid) + "...";
+      if (n.fails > 1) h += '<br><span class="bad">Chưa vào được' + (REASON[n.reason] ? " (" + REASON[n.reason] + ")" : "") + ". Kiểm tra tên và mật khẩu.</span>";
+    } else {
+      h = "Chưa cài Wi-Fi nhà. Không cài vẫn xem được số liệu khi điện thoại vào Wi-Fi " + esc(n.ap_ssid) + " và mở http://" + n.ap_ip;
+    }
+    $("st").innerHTML = h;
+  } catch (_) {
+    $("st").textContent = "Mất kết nối với thiết bị.";
+  }
+}
+
+async function scan() {
+  $("list").innerHTML = '<option value="">Đang tìm mạng...</option>';
+  try {
+    const r = await (await fetch("/api/wifi/scan", { cache: "no-store" })).json();
+    const seen = new Set();
+    const aps = (r.aps || []).sort((a, b) => b.rssi - a.rssi).filter((a) => !seen.has(a.ssid) && seen.add(a.ssid));
+    $("list").innerHTML = '<option value="">' + (aps.length ? "Chọn mạng" : "Không thấy mạng nào") + "</option>" +
+      aps.map((a) => '<option value="' + esc(a.ssid) + '">' + esc(a.ssid) + (a.rssi > -60 ? " (mạnh)" : a.rssi > -75 ? " (vừa)" : " (yếu)") + "</option>").join("");
+  } catch (_) {
+    $("list").innerHTML = '<option value="">Không tìm được mạng</option>';
+  }
+}
+
+$("list").onchange = () => { if ($("list").value) $("ssid").value = $("list").value; $("pass").focus(); };
+$("scan").onclick = scan;
+$("save").onclick = async () => {
+  const ssid = $("ssid").value.trim();
+  if (!ssid) { alert("Nhập tên Wi-Fi"); return; }
+  const body = new URLSearchParams({ ssid, pass: $("pass").value });
+  const r = await fetch("/api/wifi", { method: "POST", body });
+  $("st").textContent = r.ok ? "Đã lưu. Đang vào mạng " + ssid + "..." : "Không lưu được, thử lại.";
+};
+$("forget").onclick = async () => {
+  if (!confirm("Xóa Wi-Fi đã lưu?")) return;
+  await fetch("/api/wifi/forget", { method: "POST" });
+  status();
+};
+status();
+scan();
+setInterval(status, 3000);
+</script>
+</body>
+</html>

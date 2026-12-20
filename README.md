@@ -2,8 +2,8 @@
 
 Nhánh `nguoi3/kiem-tra-thiet-bi` gom đủ những gì cần để chạy thiết bị thật trên ESP32-S3 và xem kết quả trên điện thoại:
 
-- Firmware đọc cảm biến PMS7003, SCD41, SHT31, hiện số lên màn ST7789, điều khiển LED và còi.
-- Cầu nối chạy trên laptop: đọc mạch qua USB, ghi log, chạy AI (dự báo LightGBM, phát hiện bất thường bằng autoencoder INT8) và phát web app cho điện thoại.
+- Firmware 2.0 chạy độc lập: đọc cảm biến PMS7003, SCD41, SHT31, hiện số lên màn ST7789, điều khiển LED và còi, tự phát Wi-Fi và web app, lưu lịch sử, chạy dự báo LightGBM và phát hiện bất thường (autoencoder INT8) ngay trên ESP32-S3. Chỉ cần cắm nguồn, không cần máy tính.
+- Cầu nối chạy trên laptop (không bắt buộc): đọc mạch qua USB, ghi log CSV để kiểm tra độ chính xác cảm biến và chấm model.
 - Code train và nén model AI (thư mục `ai/`, giữ nguyên từ nhánh `nguoi3/ai-ota`).
 - Công cụ kiểm tra độ chính xác của cảm biến so với trạm quan trắc, và chấm model dự báo trên số đo thật.
 
@@ -17,23 +17,30 @@ Người mới tự lắp mạch và chạy từ đầu: đọc [kiem_tra_thiet_
 
 ## Dùng nhanh
 
-Trên Ubuntu, cắm mạch vào cổng COM/UART rồi chạy:
+Nạp firmware một lần (cần máy tính, xem bên dưới). Sau đó chỉ cần cắm nguồn 5 V cho mạch (sạc điện thoại, cục dự phòng đều được):
+
+1. Điện thoại vào Wi-Fi `AirGuard-E9`, mật khẩu `airguard9`.
+2. Mở trình duyệt, vào `http://192.168.4.1`. Trang số liệu hiện ra, giống màn LCD, có dự báo và phát hiện bất thường.
+3. Muốn xem bằng Wi-Fi nhà (không phải đổi mạng mỗi lần): vào `http://192.168.4.1/wifi`, chọn mạng nhà, nhập mật khẩu, bấm "Lưu và kết nối". Màn LCD sẽ hiện xen kẽ địa chỉ mới, ví dụ `192.168.1.23`. Chuyển điện thoại về Wi-Fi nhà rồi mở `http://192.168.1.23`.
+
+Chi tiết ở mục 5.
+
+Nạp firmware trên Ubuntu, cắm mạch vào cổng COM/UART rồi chạy:
 
 ```bash
 git clone -b nguoi3/kiem-tra-thiet-bi https://github.com/zhong1212/aq_monitor
 cd aq_monitor
 kiem_tra_thiet_bi/cai_dat.sh
 kiem_tra_thiet_bi/nap_firmware.sh
-kiem_tra_thiet_bi/chay.sh
 ```
 
-Lệnh cuối in ra địa chỉ `http://192.168.x.y:8080`. Mở địa chỉ đó trên điện thoại cùng Wi-Fi để xem web app. Dừng bằng Ctrl+C; lần sau chỉ cần chạy lại `kiem_tra_thiet_bi/chay.sh`.
+Xong là rút cáp, cắm nguồn ở đâu cũng chạy. Muốn ghi log CSV trên laptop (để so với trạm quan trắc, chấm model) thì để cáp cắm và chạy thêm `kiem_tra_thiet_bi/chay.sh`; lệnh này in ra địa chỉ `http://192.168.x.y:8080` của laptop, trang giống hệt trang trên mạch. Dừng bằng Ctrl+C.
 
 | Script | Việc |
 |---|---|
 | `cai_dat.sh` | tạo môi trường Python `.venv` và cài thư viện theo `requirements.txt` (làm một lần) |
 | `nap_firmware.sh` | tự tìm cổng và nạp firmware bản thường; `nap_firmware.sh thu` nạp bản thử còi; `nap_firmware.sh ai` nạp bản đo AI trên chip |
-| `chay.sh` | tự tìm cổng, chạy cầu nối, ghi log vào `kiem_tra_thiet_bi/logs/trong_nha.csv`; `chay.sh ngoai_troi` ghi vào file `ngoai_troi.csv` |
+| `chay.sh` | (không bắt buộc) tự tìm cổng, chạy cầu nối, ghi log vào `kiem_tra_thiet_bi/logs/trong_nha.csv`; `chay.sh ngoai_troi` ghi vào file `ngoai_troi.csv` |
 
 Mạch cắm ở cổng khác thì đặt cổng trước khi chạy, ví dụ `PORT=/dev/ttyUSB0 kiem_tra_thiet_bi/chay.sh`. Các mục bên dưới giải thích chi tiết từng bước nếu cần làm bằng tay.
 
@@ -49,7 +56,8 @@ Mạch cắm ở cổng khác thì đặt cổng trước khi chạy, ví dụ `
 
 Đã chạy thử bằng dữ liệu giả lập, chưa xác nhận trên mạch:
 
-- Còi GPIO4 và nút SW2 tắt/bật cảnh báo (firmware 1.8).
+- Firmware 2.0 (Wi-Fi, web app trên chip, dự báo và phát hiện bất thường trên chip). Đã build sạch bằng ESP-IDF 5.3.2. Phần dự báo, autoencoder và phần gom số theo phút được chạy trên máy tính bằng đúng code C của firmware: so với bản Python trên 48 giờ và 6 giờ dữ liệu giả lập (có một lần nấu ăn), số trung bình từng phút trùng khớp, dự báo lệch tối đa 0,6 (µg/m³ hoặc ppm, do làm tròn số đầu vào), tỉ số điểm bất thường lệch tối đa 0,02, số phút báo bất thường giống nhau (26 phút). Autoencoder C trùng từng bit với LiteRT trên 20 vector chuẩn và 3000 đầu vào ngẫu nhiên. Phần Wi-Fi và web server chưa chạy trên mạch thật.
+- Còi GPIO4 và nút SW2 tắt/bật cảnh báo.
 - Web app trên điện thoại với dự báo, phát hiện bất thường và hai màn lịch sử.
 - So sánh với trạm quan trắc và chấm model dự báo trên số đo thật (cần đo đủ vài giờ đến vài ngày).
 
@@ -59,7 +67,7 @@ Mạch cắm ở cổng khác thì đặt cổng trước khi chạy, ví dụ `
 2. Phần cứng và sơ đồ chân
 3. Cài đặt trên Linux
 4. Nạp firmware vào mạch
-5. Chạy cầu nối và mở web app
+5. Chạy qua Wi-Fi, không cần máy tính
 6. Sử dụng thiết bị: màn hình, LED, nút, còi
 7. Web app trên điện thoại
 8. Thử còi nhanh
@@ -81,11 +89,18 @@ kiem_tra_thiet_bi/
     main/main.c            đọc cảm biến, nút, còi, cảnh báo
     main/ui.c              bố cục màn hình
     main/lcd_esp.c         giao tiếp ST7789
+    main/net.c             Wi-Fi riêng AirGuard-E9, vào Wi-Fi nhà, lấy giờ
+    main/web.c             web server: trang số liệu, trang cài Wi-Fi, API
+    main/store.c           gom số theo phút, lịch sử, gọi model mỗi phút
+    main/ai/               dự báo LightGBM và autoencoder INT8 viết bằng C
+    main/web/              trang cài Wi-Fi, Chart.js nén gzip
+    partitions.csv         bảng phân vùng flash (app 4 MB)
+    tools/gen_*.py         sinh file C từ model, sinh font
     prebuilt/              file đã build sẵn để nạp ngay
   tools/
     app_bridge.py          cầu nối: USB -> log -> AI -> web app
     ai_engine.py           chạy autoencoder INT8 và RCA INT8 trên máy tính
-    app_lcd.html           web app
+    app_lcd.html           web app (dùng chung cho cầu nối và firmware)
     chart.umd.min.js       thư viện vẽ biểu đồ Chart.js 4.4.6 (MIT), chạy không cần Internet
     log_serial.py          chỉ ghi log (khi không cần app)
     report_sensors.py      đánh giá cảm biến, so với trạm quan trắc
@@ -179,7 +194,39 @@ Thành công khi cuối màn hình có `Hash of data verified.`. Nếu báo khô
 
 Nếu báo `Permission denied` mà chưa đăng xuất ở bước 3, chạy tạm `sudo chmod a+rw $PORT` (mất tác dụng khi rút cáp).
 
-## 5. Chạy cầu nối và mở web app
+## 5. Chạy qua Wi-Fi, không cần máy tính
+
+Firmware 2.0 tự làm mọi việc trên ESP32-S3: đọc cảm biến, gom số theo phút, lưu lịch sử (7 ngày nếu bo có PSRAM như N16R8, 24 giờ nếu không), chạy dự báo LightGBM và autoencoder mỗi phút, phát web app. Cắm nguồn 5 V vào cổng USB-C nào cũng được.
+
+Mạch luôn phát Wi-Fi riêng:
+
+| Mục | Giá trị |
+|---|---|
+| Tên Wi-Fi | `AirGuard-E9` |
+| Mật khẩu | `airguard9` |
+| Địa chỉ web app | `http://192.168.4.1` |
+| Trang cài Wi-Fi | `http://192.168.4.1/wifi` |
+
+Lần đầu điện thoại vào Wi-Fi `AirGuard-E9`, nhiều máy tự bật trang cài Wi-Fi. Nếu không thấy, mở trình duyệt và gõ địa chỉ ở bảng trên. Điện thoại có thể báo "Wi-Fi không có Internet", chọn vẫn giữ kết nối.
+
+Cho mạch vào Wi-Fi nhà:
+
+1. Vào `http://192.168.4.1/wifi`, đợi danh sách mạng hiện ra (bấm "Tìm lại" nếu trống).
+2. Chọn mạng, nhập mật khẩu, bấm "Lưu và kết nối". Mạch chỉ dùng Wi-Fi 2.4 GHz.
+3. Vài giây sau trang báo "Đã vào mạng ..." kèm địa chỉ, ví dụ `http://192.168.1.23`. Lúc mạch vào mạng nhà, Wi-Fi `AirGuard-E9` có thể đổi kênh làm điện thoại rớt mạng vài giây, đó là bình thường.
+4. Chuyển điện thoại về Wi-Fi nhà, mở địa chỉ đó. Lần sau cắm điện mạch tự vào lại Wi-Fi nhà.
+
+Địa chỉ trong mạng nhà hiện xen kẽ với chữ AirGuard-E9 ở dòng đầu màn LCD (đổi mỗi 5 giây). Khi chưa vào Wi-Fi nhà, dòng đó hiện xen kẽ `WiFi AirGuard-E9` và `192.168.4.1`.
+
+Đổi sang mạng khác: vào lại trang `/wifi` (link "Cài Wi-Fi" ở cuối trang số liệu) và lưu mạng mới. Xóa Wi-Fi đã lưu: bấm "Quên Wi-Fi đã lưu", hoặc giữ SW2 trong lúc cắm điện (hoặc lúc nhấn RST) và giữ tiếp 3 giây, còi kêu 2 tiếng là đã xóa.
+
+Giờ: khi vào Wi-Fi nhà có Internet, mạch tự lấy giờ chuẩn. Nếu chỉ dùng Wi-Fi `AirGuard-E9`, lần đầu mở trang trên điện thoại, mạch lấy giờ từ điện thoại. Dự báo cần biết giờ trong ngày nên chỉ bắt đầu sau khi có giờ.
+
+Dự báo và phát hiện bất thường cần 80 phút đo liên tục sau khi cắm điện. Lịch sử nằm trong RAM nên mất khi rút điện.
+
+### Ghi log trên laptop (không bắt buộc)
+
+Mạch vẫn in số đo qua cổng USB như bản cũ, nên cầu nối trên laptop vẫn chạy được song song với Wi-Fi. Dùng khi cần file CSV để so với trạm quan trắc (mục 9) hoặc chấm model (mục 10).
 
 ```bash
 systemd-inhibit --what=sleep:idle:handle-lid-switch .venv/bin/python kiem_tra_thiet_bi/tools/app_bridge.py \
@@ -192,7 +239,7 @@ Khi chạy đúng, terminal in:
 Đã nạp model dự báo LightGBM
 Đã nạp autoencoder INT8 và RCA INT8, ngưỡng 0.2743
 App: http://192.168.x.y:8080   (điện thoại phải cùng Wi-Fi với laptop)
-INFO,sensor_check 1.8
+INFO,airguard 2.0
 10:30:05 PM2.5   23 | CO2   650 | T 24.1 | RH 55 | OK
 ```
 
@@ -217,6 +264,8 @@ Màn hình ST7789 (cập nhật mỗi 5 giây) có 3 khung:
 - Nhiệt độ và độ ẩm, lấy từ SHT31 (SHT31 lỗi thì lấy từ SCD41).
 
 Sáu cấp màu: Tốt (xanh lá), Trung bình (vàng), Kém (cam), Xấu (đỏ), Rất xấu (tím), Nguy hại (nâu đỏ).
+
+Dòng tiêu đề hiện xen kẽ chữ AirGuard-E9 và địa chỉ web app (mục 5), mỗi 5 giây đổi một lần. Khi đang cảnh báo hoặc vừa đánh dấu thì chỉ hiện tiêu đề và ô bên phải.
 
 Góc phải dòng tiêu đề chỉ hiện khi có việc:
 
@@ -243,7 +292,9 @@ Nút SW2:
 | Đã khóa cảnh báo (màn hình TAT COI) | bật lại cảnh báo; nếu lúc đó vẫn vượt ngưỡng thì còi kêu ngay |
 | Bình thường, chưa kêu | khóa cảnh báo (màn hình TAT COI) |
 
-Nhấn giữ SW2 1,5 giây là đánh dấu sự việc (nấu ăn, mở cửa, quét nhà...). Giờ đánh dấu được ghi vào file `..._marks.csv` cạnh file log.
+Nhấn giữ SW2 1,5 giây là đánh dấu sự việc (nấu ăn, mở cửa, quét nhà...). Web app hiện chữ ĐÁNH DẤU; nếu đang chạy cầu nối thì giờ đánh dấu được ghi vào file `..._marks.csv` cạnh file log.
+
+Giữ SW2 lúc cắm điện và giữ thêm 3 giây: xóa Wi-Fi đã lưu (còi kêu 2 tiếng).
 
 ## 7. Web app trên điện thoại
 
@@ -267,18 +318,17 @@ Bấm vào khung Phát hiện bất thường để xem biểu đồ điểm b�
 
 Màn lịch sử chỉ có biểu đồ, có thể chọn PM2.5 hoặc CO₂ và khoảng 3, 12 hoặc 24 giờ.
 
-Góc phải trang hiện "Mất kết nối" khi laptop không còn nhận số từ mạch.
+Góc phải trang hiện "Mất kết nối" khi điện thoại không còn nhận số từ mạch (rút điện, ra khỏi vùng Wi-Fi). Cuối trang có link "Cài Wi-Fi" khi trang được mở từ mạch.
 
 ## 8. Thử còi nhanh
 
 Bản thử `sensor_check_thu.bin` kêu ngay khi CO₂ từ 900 ppm trở lên (PM2.5, PM10 giữ ngưỡng như bản thường). Dừng cầu nối (Ctrl+C) rồi nạp:
 
 ```bash
-.venv/bin/python -m esptool --chip esp32s3 -p $PORT -b 460800 write-flash \
-  0x10000 kiem_tra_thiet_bi/sensor_check/prebuilt/sensor_check_thu.bin
+kiem_tra_thiet_bi/nap_firmware.sh thu
 ```
 
-Chạy lại cầu nối (mục 5). Terminal có dòng `INFO,BAN THU: coi keu ngay khi CO2 >= 900 ppm`. Hà hơi vào SCD41 vài giây, trong khoảng 5 giây còi kêu liên tục và màn hình hiện CANH BAO. Nhấn SW2 để tắt, nhấn lần nữa để bật lại cảnh báo.
+Nạp xong không cần cầu nối, cắm nguồn là thử được. Nếu chạy cầu nối (mục 5) thì terminal có dòng `INFO,BAN THU: coi keu ngay khi CO2 >= 900 ppm`. Hà hơi vào SCD41 vài giây, trong khoảng 5 giây còi kêu liên tục và màn hình hiện CANH BAO. Nhấn SW2 để tắt, nhấn lần nữa để bật lại cảnh báo.
 
 Thử xong nạp lại bản thường (mục 4).
 
@@ -396,6 +446,19 @@ Các hằng số hay chỉnh, đều nằm ở đầu file:
 | main/main.c | `BTN_LONG_MS` | thời gian nhấn giữ SW2 để đánh dấu |
 | main/lcd_esp.c | `LCD_INVERT`, `LCD_X_GAP`, `LCD_MIRROR_X`, `LCD_MIRROR_Y` | màu ngược, lệch ngang, lật hình |
 | main/ui.c | `PM25_BOUNDS`, `PM10_BOUNDS`, `CO2_BOUNDS` | ngưỡng 6 cấp |
+| main/net.h | `NET_AP_SSID`, `NET_AP_PASS` | tên và mật khẩu Wi-Fi riêng của mạch (mật khẩu ít nhất 8 ký tự) |
+
+Web app trên mạch lấy đúng file `kiem_tra_thiet_bi/tools/app_lcd.html` lúc build, nên sửa trang ở đó thì cả cầu nối và mạch đều đổi. Trang cài Wi-Fi ở `main/web/wifi.html`.
+
+Model AI trong firmware nằm ở `main/ai/`. Khi train lại model, sinh lại file C rồi build:
+
+```bash
+cd kiem_tra_thiet_bi/sensor_check
+../../.venv/bin/python tools/gen_forecast_c.py ../../ai/models/cloud_selected main/ai/aq_forecast_model.h
+../../.venv/bin/python tools/gen_ae_c.py ../../ai/models/edge_candidate main/ai/aq_ae_model.h
+```
+
+`gen_ae_c.py` cần `ai-edge-litert` (cài bằng `requirements-ai.txt`).
 
 Font chữ màn hình được sinh từ DejaVu Sans Mono bằng `sensor_check/tools/gen_font.py`.
 
@@ -413,12 +476,19 @@ Font chữ màn hình được sinh từ DejaVu Sans Mono bằng `sensor_check/t
 | Lỗi `the following arguments are required: --app-dir` | đang chạy `app_bridge.py` bản cũ; `git pull` lại |
 | `Cổng 8080 đang bận` | còn một cầu nối khác đang chạy; cầu nối tự chuyển sang 8081, hoặc tắt bản cũ bằng `pkill -f app_bridge.py` |
 | Điện thoại không mở được web app | mở `http://127.0.0.1:8080` trên laptop trước; laptop được mà điện thoại không thì `sudo ufw allow 8080/tcp` và kiểm tra cùng Wi-Fi (không dùng Wi-Fi khách) |
-| Khung AI báo chưa bật model | thiếu `ai-edge-litert` hoặc chưa thêm `--ai-dir ai` |
+| Khung AI báo chưa bật model | (cầu nối) thiếu `ai-edge-litert` hoặc chưa thêm `--ai-dir ai` |
+| Không thấy Wi-Fi `AirGuard-E9` | mạch chưa nạp firmware 2.0 (cổng USB in `INFO,airguard 2.0`), hoặc nguồn yếu: dùng cục sạc từ 1 A |
+| Vào `AirGuard-E9` nhưng không mở được trang | tắt dữ liệu di động, gõ đúng `http://192.168.4.1` (không phải https) |
+| Trang `/wifi` báo sai mật khẩu hoặc không thấy mạng | kiểm tra mật khẩu; mạng phải là 2.4 GHz; đặt mạch gần router |
+| Mở địa chỉ mạng nhà không được | điện thoại phải ở cùng Wi-Fi nhà; Wi-Fi khách và một số mạng công ty chặn các máy nói chuyện với nhau |
+| Dự báo mãi không có | cần 80 phút đo liên tục và cần có giờ: vào Wi-Fi có Internet, hoặc mở trang một lần từ điện thoại |
 
 ## 13. Giới hạn hiện tại
 
-- Firmware `sensor_check` chưa có Wi-Fi hay cáp mạng; laptop làm cầu nối để điện thoại xem được. Ở sản phẩm cuối, ESP32 tự phục vụ app và nối mạng (nhóm đã chốt dùng cáp LAN, cần thêm module Ethernet).
-- Autoencoder và RCA đang chạy trên laptop bằng đúng hai file INT8 dành cho chip (kết quả trùng từng bit với vector chuẩn). Component `ai/firmware/components/aq_ai` chưa được ghép vào firmware cảm biến.
+- Firmware 2.0 chưa chạy trên mạch thật (mới build và thử phần tính toán trên máy tính). Cần kiểm tra Wi-Fi, web app và AI trên bo.
+- Lịch sử chỉ nằm trong RAM, mất khi rút điện. Web app dùng HTTP thường, ai vào được cùng Wi-Fi đều xem được số liệu.
+- Mật khẩu Wi-Fi riêng của mạch cố định trong firmware (`airguard9`), đổi thì build lại.
+- Trên chip chỉ chạy autoencoder, chưa chạy RCA (RCA không hiện trên app). Cầu nối trên laptop vẫn chạy RCA và ghi vào `..._ai.csv`.
 - Model dự báo train trên dữ liệu DALTON (nhà ở Ấn Độ); cần chấm lại và train thêm bằng dữ liệu đo của nhóm.
 - RCA chỉ hỗ trợ 3 nguyên nhân (nấu ăn, khói đốt, bụi thô) nên không hiện trên app; cầu nối vẫn ghi vào `..._ai.csv`.
 - Autoencoder báo mọi thay đổi khác thường, kể cả lúc số đo tụt nhanh sau khi tắt bếp.

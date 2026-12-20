@@ -170,7 +170,7 @@ function badge(text, cls) {
 
 function render(j) {
   const raw = (j.topics || {})["aq/sensor/raw"];
-  const now = Date.now() / 1000;
+  const now = nowS();
   if (!raw) { badge("", ""); return; }
   const f = raw.flags || {};
   const age = now - Date.parse(raw.ts) / 1000;
@@ -201,6 +201,7 @@ function render(j) {
   else if (bad.length) badge(bad.length === 1 ? "Lỗi " + bad[0] : "Lỗi " + bad.length + " cảm biến", "err");
   else badge("", "");
   $("foot").textContent = "Cập nhật " + String(raw.ts).slice(11, 19);
+  if (j.device) $("foot").insertAdjacentHTML("beforeend", ' · <a href="/wifi" style="color:#003466">Cài Wi-Fi</a>');
   renderForecast(j, now);
   renderAI(j, now);
 }
@@ -265,10 +266,19 @@ function renderForecast(j, now) {
   chip("c60", "co2", f.co2 && f.co2[1]);
 }
 
+let SKEW = 0, timeSent = false;
+function nowS() { return Date.now() / 1000 + SKEW; }
 async function tick() {
   try {
     const r = await fetch("/api/latest", { cache: "no-store" });
-    render(await r.json());
+    const j = await r.json();
+    if (j.time_ok === false && !timeSent) {
+      timeSent = true;
+      await fetch("/api/settime?t=" + Math.floor(Date.now() / 1000), { method: "POST" });
+      return;
+    }
+    SKEW = isNum(j.now) ? j.now - Date.now() / 1000 : 0;
+    render(j);
   } catch (_) {
     badge("Mất kết nối", "off");
   }
@@ -360,7 +370,7 @@ function drawUser(meas, fc, metric) {
   const unit = metric === "pm25" ? "µg/m³" : "ppm";
   const all = meas.map((p) => p.y).concat(fc.map((p) => p.y));
   const ymax = Math.max(...all, metric === "pm25" ? 40 : 1000) * 1.15;
-  const nowT = meas.length ? meas[meas.length - 1].x : Date.now() / 1000;
+  const nowT = meas.length ? meas[meas.length - 1].x : nowS();
   const cfg = {
     type: "line",
     data: { datasets: [
@@ -397,12 +407,12 @@ async function loadHist() {
       const fp = fh.points || [];
       const p30 = fp.map((p) => ({ x: p[0] + 1800, y: p[k30] }));
       const p60 = fp.map((p) => ({ x: p[0] + 3600, y: p[k60] }));
-      const t0 = Date.now() / 1000 - hs.hours * 3600;
+      const t0 = nowS() - hs.hours * 3600;
       const latest = (await getJ("/api/latest")).topics || {};
       const f = latest["aq/forecast"];
-      const t3 = Date.now() / 1000 - 3 * 3600;
+      const t3 = nowS() - 3 * 3600;
       const m3 = meas.filter((p) => p.x > t3);
-      const fresh = f && Date.now() / 1000 - Date.parse(f.ts) / 1000 < 180 && m3.length;
+      const fresh = f && nowS() - Date.parse(f.ts) / 1000 < 180 && m3.length;
       const fts = fresh ? Date.parse(f.ts) / 1000 : 0;
       const fcLine = fresh ? [{ x: m3[m3.length - 1].x, y: m3[m3.length - 1].y }, { x: fts + 1800, y: f[hs.metric][0] }, { x: fts + 3600, y: f[hs.metric][1] }] : [];
       drawUser(m3, fcLine, hs.metric);

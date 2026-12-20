@@ -2,7 +2,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
@@ -12,9 +14,13 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "lcd_gfx.h"
+#include "net.h"
+#include "nvs_flash.h"
+#include "store.h"
 #include "ui.h"
+#include "web.h"
 
-#define FW_VERSION "sensor_check 1.8"
+#define FW_VERSION "airguard 2.0"
 
 #define PMS_UART UART_NUM_1
 #define PMS_RX_PIN 17
@@ -395,6 +401,7 @@ static void button_task(void *arg)
             if (last == 0 && !long_fired && esp_timer_get_time() - pressed_at >= (int64_t)BTN_LONG_MS * 1000LL) {
                 long_fired = true;
                 printf("MARK,%.1f\n", now_s());
+                store_mark(now_s());
                 s_mark = true;
             }
         }
@@ -462,6 +469,40 @@ static void hw_init(void)
     ESP_ERROR_CHECK(i2c_new_master_bus(&bc, &s_bus));
 }
 
+static void nvs_init(void)
+{
+    esp_err_t e = nvs_flash_init();
+    if (e == ESP_ERR_NVS_NO_FREE_PAGES || e == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        nvs_flash_erase();
+        e = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(e);
+}
+
+static void boot_reset_check(void)
+{
+    if (gpio_get_level(BTN_PIN) != 0) {
+        return;
+    }
+    printf("INFO,Dang giu SW2 luc khoi dong, giu tiep 3 s de xoa Wi-Fi da luu\n");
+    for (int i = 0; i < 30; i++) {
+        vTaskDelay(pdMS_TO_TICKS(100));
+        if (gpio_get_level(BTN_PIN) != 0) {
+            return;
+        }
+    }
+    net_forget();
+    for (int i = 0; i < 2; i++) {
+        buzzer_set(true);
+        vTaskDelay(pdMS_TO_TICKS(150));
+        buzzer_set(false);
+        vTaskDelay(pdMS_TO_TICKS(150));
+    }
+    while (gpio_get_level(BTN_PIN) == 0) {
+        vTaskDelay(pdMS_TO_TICKS(50));
+    }
+}
+
 void app_main(void)
 {
     hw_init();
@@ -469,15 +510,23 @@ void app_main(void)
     if (ALARM_TEST) {
         printf("INFO,BAN THU: coi keu ngay khi CO2 >= %.0f ppm\n", (double)ALARM_CO2_PPM);
     }
+    setenv("TZ", "ICT-7", 1);
+    tzset();
+    nvs_init();
+    store_init();
+    buzzer_init();
+    boot_reset_check();
+    net_init();
+    web_start();
     scd_init();
     sht_init();
     s_lcd_ok = lcd_hw_init();
-    buzzer_init();
     xTaskCreate(buzzer_task, "buzzer", 2048, NULL, 3, NULL);
     xTaskCreate(pms_task, "pms", 3072, NULL, 5, NULL);
     xTaskCreate(button_task, "btn", 2048, NULL, 4, NULL);
     printf("HEADER,uptime_s,pm1,pm25,pm10,pm25_cf1,co2,temp_scd,rh_scd,temp_sht,rh_sht,pms_ok,scd_ok,sht_ok,pms_frames,pms_bad,scd_crc_bad\n");
     TickType_t wake = xTaskGetTickCount();
+    int phase = 0;
     for (;;) {
         pms_data_t p;
         float ts = NAN;
@@ -496,7 +545,15 @@ void app_main(void)
                scd_ok ? s_scd.co2 : NAN, scd_ok ? s_scd.temp : NAN, scd_ok ? s_scd.rh : NAN,
                ts, hs, pms_ok, scd_ok, sht_ok,
                (unsigned long)p.frames, (unsigned long)p.bad, (unsigned long)s_scd.crc_bad);
+        store_sample_t smp = {
+            .up = now_s(), .pms_ok = pms_ok, .scd_ok = scd_ok, .sht_ok = sht_ok,
+            .pm1 = p.pm1, .pm25 = p.pm25, .pm10 = p.pm10,
+            .co2 = s_scd.co2, .temp_scd = s_scd.temp, .rh_scd = s_scd.rh,
+            .temp_sht = ts, .rh_sht = hs,
+        };
+        store_sample(&smp);
         alarm_update(pms_ok, &p, scd_ok);
+        phase++;
         if (s_lcd_ok) {
             ui_data_t u = {
                 .pm1 = p.pm1, .pm25 = p.pm25, .pm10 = p.pm10,
@@ -508,7 +565,9 @@ void app_main(void)
                 .mark = s_mark,
                 .alarm = s_alarm,
                 .uptime_s = (uint32_t)now_s(),
+                .phase = phase,
             };
+            net_lcd_text(phase / 2, u.net, sizeof u.net);
             s_mark = false;
             ui_draw(&u);
         }

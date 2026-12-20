@@ -16,6 +16,8 @@ typedef struct {
     bool mark;
     int alarm;
     uint32_t uptime_s;
+    int phase;
+    char net[24];
 } ui_data_t;
 
 void ui_draw(const ui_data_t *d);

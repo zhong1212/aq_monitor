@@ -4,8 +4,8 @@ Tài liệu này dành cho người chưa có gì trong tay: mua linh kiện, n�
 
 ## 1. Chuẩn bị
 
-- Máy tính chạy Ubuntu 22.04 trở lên (máy thật hoặc cài song song). Các script trong repo viết cho Linux.
-- Điện thoại và máy tính dùng chung một mạng Wi-Fi.
+- Máy tính chạy Ubuntu 22.04 trở lên (máy thật hoặc cài song song), chỉ cần lúc nạp firmware. Các script trong repo viết cho Linux.
+- Điện thoại để xem số liệu. Sau khi nạp, mạch chạy một mình, chỉ cần nguồn 5 V (cục sạc điện thoại từ 1 A).
 - Cáp USB-C truyền được dữ liệu (cáp chỉ sạc sẽ không nhận mạch).
 - Breadboard hoặc bo hàn, dây cắm đực-cái và đực-đực.
 
@@ -138,6 +138,23 @@ Nếu báo `Failed to connect`: giữ nút BOOT trên bo, nhấn rồi thả nú
 
 ## 6. Chạy
 
+### 6.1. Chạy một mình qua Wi-Fi
+
+Rút cáp máy tính, cắm nguồn 5 V vào mạch. Sau vài giây:
+
+1. Trên điện thoại, vào Wi-Fi `AirGuard-E9`, mật khẩu `airguard9`. Điện thoại báo không có Internet thì chọn vẫn kết nối.
+2. Mở trình duyệt, gõ `http://192.168.4.1`. Kết quả đúng: trang số liệu giống màn LCD.
+3. Cho mạch vào Wi-Fi nhà: gõ `http://192.168.4.1/wifi` (hoặc bấm "Cài Wi-Fi" cuối trang), chọn mạng 2.4 GHz, nhập mật khẩu, bấm "Lưu và kết nối". Kết quả đúng: trang báo "Đã vào mạng ..." và địa chỉ, ví dụ `http://192.168.1.23`; dòng đầu màn LCD hiện xen kẽ địa chỉ đó.
+4. Chuyển điện thoại về Wi-Fi nhà, mở địa chỉ vừa có. Chọn "Thêm vào màn hình chính" để mở nhanh lần sau.
+
+Lần sau chỉ cần cắm điện, mạch tự vào Wi-Fi nhà. Wi-Fi `AirGuard-E9` vẫn luôn bật để dùng khi mang mạch đi chỗ khác.
+
+Xóa Wi-Fi đã lưu: giữ SW2 trong lúc cắm điện (hoặc lúc nhấn RST) và giữ thêm 3 giây, còi kêu 2 tiếng.
+
+### 6.2. Chạy kèm máy tính để ghi log (không bắt buộc)
+
+Dùng khi cần file CSV để so với trạm quan trắc hoặc chấm model. Để cáp USB cắm vào máy tính:
+
 ```bash
 cd ~/aq_monitor
 kiem_tra_thiet_bi/chay.sh
@@ -149,7 +166,8 @@ Kết quả đúng, terminal in lần lượt:
 Đã nạp model dự báo LightGBM
 Đã nạp autoencoder INT8 và RCA INT8, ngưỡng 0.2743
 App: http://192.168.1.25:8080   (điện thoại phải cùng Wi-Fi với laptop)
-INFO,sensor_check 1.8
+INFO,airguard 2.0
+INFO,Dang vao Wi-Fi da luu: ...
 INFO,SCD41 serial ...
 INFO,SCD41 da bat do dinh ky 5 s
 INFO,SHT31 o dia chi 0x44
@@ -162,9 +180,7 @@ Mỗi 5 giây có một dòng số đo. Cuối dòng là `OK` nghĩa là cả 3 
 
 Dừng bằng Ctrl+C. Lần sau chỉ cần chạy lại `kiem_tra_thiet_bi/chay.sh`. Số đo được lưu ở `kiem_tra_thiet_bi/logs/trong_nha.csv`.
 
-Mở web app:
-- Trên máy tính: http://127.0.0.1:8080
-- Trên điện thoại: gõ đúng địa chỉ `http://192.168.x.y:8080` mà terminal in ra. Có thể chọn "Thêm vào màn hình chính" để mở nhanh lần sau.
+Trang trên laptop (http://127.0.0.1:8080) giống trang trên mạch. Mạch vẫn phát Wi-Fi và web app bình thường trong lúc này.
 
 ## 7. Kiểm tra từng chức năng
 
@@ -178,16 +194,20 @@ Làm lần lượt, đánh dấu từng mục khi đạt:
 | SCD41 | hà hơi vào cảm biến 5 giây | CO₂ vọt lên vài nghìn ppm rồi giảm dần |
 | SHT31 | áp tay gần cảm biến | nhiệt độ, độ ẩm tăng |
 | PMS | đốt que hương cách 1 m rồi tắt | PM2.5 tăng rõ trong 1 phút |
-| Nút SW2, nhấn giữ | nhấn giữ 1,5 giây | màn hình hiện DANH DAU, terminal in `ĐÃ ĐÁNH DẤU` |
+| Nút SW2, nhấn giữ | nhấn giữ 1,5 giây | màn hình và web app hiện ĐÁNH DẤU |
 | Nút SW2, nhấn nhanh | nhấn nhanh một lần, rồi nhấn lần nữa | lần đầu màn hình hiện TAT COI (khóa còi), lần sau mất chữ TAT COI (bật lại cảnh báo) |
-| Web app | mở trên điện thoại | số đo giống màn LCD, cập nhật mỗi 2 giây |
+| Wi-Fi riêng | điện thoại tìm Wi-Fi | thấy `AirGuard-E9`, vào được bằng mật khẩu `airguard9` |
+| Web app | mở `http://192.168.4.1` | số đo giống màn LCD, cập nhật mỗi 2 giây |
+| Wi-Fi nhà | cài ở trang `/wifi` | màn LCD hiện xen kẽ địa chỉ mạng nhà, mở được trang qua địa chỉ đó |
+| Xóa Wi-Fi | giữ SW2 lúc nhấn RST, giữ thêm 3 giây | còi kêu 2 tiếng, LCD lại hiện `WiFi AirGuard-E9` |
 
-Thử còi cảnh báo bằng bản thử. Bản này kêu ngay khi CO₂ từ 900 ppm trở lên. Dừng `chay.sh` (Ctrl+C) trước, rồi:
+Thử còi cảnh báo bằng bản thử. Bản này kêu ngay khi CO₂ từ 900 ppm trở lên. Dừng `chay.sh` (Ctrl+C) nếu đang chạy, rồi:
 
 ```bash
 kiem_tra_thiet_bi/nap_firmware.sh thu
-kiem_tra_thiet_bi/chay.sh
 ```
+
+Nạp xong có thể rút cáp, cắm nguồn là thử được.
 
 1. Hà hơi vào SCD41 cho CO₂ vượt 900 ppm. Còi kêu liên tục, màn hình hiện CANH BAO.
 2. Nhấn SW2: còi tắt, màn hình hiện TAT COI.
@@ -197,15 +217,19 @@ Thử xong, nạp lại bản thường: `kiem_tra_thiet_bi/nap_firmware.sh`.
 
 Ở bản thường, còi kêu khi PM2.5 trên 35,4 µg/m³, PM10 trên 154 µg/m³ hoặc CO₂ trên 1000 ppm.
 
-Kiểm tra phần AI: để `chay.sh` chạy liên tục ít nhất 80 phút. Sau đó:
-- Khung Dự báo trên app có số cho 30 và 60 phút tới.
+Kiểm tra phần AI (chạy trên chip): để mạch chạy liên tục ít nhất 80 phút, đã có giờ (vào Wi-Fi nhà có Internet, hoặc đã mở trang một lần từ điện thoại). Sau đó:
+- Khung Dự báo trên app có số cho 30 và 60 phút tới, góc khung ghi "LightGBM trên ESP32-S3".
 - Khung Phát hiện bất thường hiện "Bình thường".
 - Bấm vào hai khung này để xem biểu đồ lịch sử.
-- Nấu ăn hoặc đốt hương gần máy, sau vài phút khung bất thường chuyển sang "BẤT THƯỜNG" và terminal in `*** AI: BẤT THƯỜNG ***`.
+- Nấu ăn hoặc đốt hương gần máy, sau vài phút khung bất thường chuyển sang "BẤT THƯỜNG".
+
+Nếu chạy cả cầu nối trên laptop, có thể mở trang trên mạch và trang trên laptop cạnh nhau: hai bên tính độc lập trên cùng số đo nên số dự báo phải gần như giống nhau. Đây là cách kiểm tra AI trên chip chạy đúng.
 
 ## 8. Để máy chạy lâu
 
-`chay.sh` tự giữ cho máy tính không ngủ, kể cả khi gập màn hình. Cần cắm sạc cho máy tính. Nếu lỡ rút cáp, chương trình tự nối lại khi cắm lại.
+Chạy một mình: chỉ cần cắm nguồn. Lịch sử giữ 7 ngày gần nhất trong RAM (bo có PSRAM), mất khi rút điện; cần giữ lâu thì chạy kèm máy tính để ghi CSV.
+
+Chạy kèm máy tính: `chay.sh` tự giữ cho máy tính không ngủ, kể cả khi gập màn hình. Cần cắm sạc cho máy tính. Nếu lỡ rút cáp, chương trình tự nối lại khi cắm lại.
 
 Muốn ghi log riêng cho mỗi đợt đo, đặt tên ở sau lệnh, ví dụ `kiem_tra_thiet_bi/chay.sh ngoai_troi` sẽ ghi vào `kiem_tra_thiet_bi/logs/ngoai_troi.csv`.
 
@@ -236,19 +260,25 @@ kiem_tra_thiet_bi/nap_firmware.sh
 | Không có tiếng bíp khi khởi động | kiểm tra thứ tự chân E-B-C của transistor, điện trở 1 kΩ, nguồn 5V của còi |
 | Điện thoại không mở được app | thử http://127.0.0.1:8080 trên máy tính trước; máy tính mở được mà điện thoại không thì chạy `sudo ufw allow 8080/tcp` và kiểm tra cùng Wi-Fi (không dùng Wi-Fi khách) |
 | `Cổng 8080 đang bận` | cầu nối tự chuyển sang 8081; mở đúng địa chỉ terminal in ra |
-| Khung AI báo chưa bật | cài thiếu `ai-edge-litert`, xem mục 4 |
+| Khung AI báo chưa bật | (cầu nối) cài thiếu `ai-edge-litert`, xem mục 4 |
+| Không thấy Wi-Fi `AirGuard-E9` | chưa nạp firmware 2.0, hoặc nguồn yếu (dùng cục sạc từ 1 A, cáp ngắn) |
+| Vào `AirGuard-E9` rồi mà không mở được trang | tắt dữ liệu di động; gõ `http://192.168.4.1`, không phải https |
+| Trang `/wifi` báo sai mật khẩu hoặc không thấy mạng | kiểm tra mật khẩu; mạch chỉ dùng 2.4 GHz; để mạch gần router |
+| Có địa chỉ mạng nhà nhưng không mở được | điện thoại phải ở cùng Wi-Fi đó; Wi-Fi khách chặn các máy nói chuyện với nhau |
+| Dự báo mãi không có | cần 80 phút đo liên tục và cần có giờ (Internet, hoặc mở trang từ điện thoại một lần) |
 
 ## 11. Những gì chạy ở đâu
 
 | Phần | Chạy trên |
 |---|---|
-| Đọc cảm biến, màn hình, LED, nút, còi | ESP32-S3 (firmware `sensor_check`) |
-| Ghi log, dự báo LightGBM, autoencoder và RCA INT8, web app | máy tính (`app_bridge.py`), đọc mạch qua USB |
+| Đọc cảm biến, màn hình, LED, nút, còi | ESP32-S3 |
+| Wi-Fi, web app, lịch sử, dự báo LightGBM, autoencoder INT8 | ESP32-S3 |
+| Ghi log CSV, RCA, kiểm tra độ chính xác, chấm model (không bắt buộc) | máy tính (`app_bridge.py`), đọc mạch qua USB |
 | Xem kết quả | trình duyệt trên điện thoại hoặc máy tính |
 
 ## 12. Tự build lại firmware
 
-Chỉ cần khi đổi chân cắm, chỉnh màn hình, LED hay ngưỡng còi. Cài ESP-IDF 5.3.2 (một lần, khoảng 2 GB):
+Chỉ cần khi đổi chân cắm, chỉnh màn hình, LED, ngưỡng còi, tên hoặc mật khẩu Wi-Fi riêng. Cài ESP-IDF 5.3.2 (một lần, khoảng 2 GB):
 
 ```bash
 sudo apt install -y wget flex bison gperf cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0
@@ -266,4 +296,4 @@ idf.py set-target esp32s3
 idf.py -p /dev/ttyACM0 build flash
 ```
 
-Các hằng số hay chỉnh nằm ở đầu `main/main.c` (chân cắm, `LED_ON`, còi, `ALARM_LEVEL`, `ALARM_TEST`) và `main/lcd_esp.c` (màn hình). Bảng giải thích đầy đủ ở mục 11 của README.
+Các hằng số hay chỉnh nằm ở đầu `main/main.c` (chân cắm, `LED_ON`, còi, `ALARM_LEVEL`, `ALARM_TEST`), `main/lcd_esp.c` (màn hình) và `main/net.h` (tên, mật khẩu Wi-Fi riêng). Bảng giải thích đầy đủ ở mục 11 của README.

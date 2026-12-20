@@ -76,6 +76,11 @@ static void draw_header(const ui_data_t *d)
     int bad = (d->pms_ok ? 0 : 1) + (d->scd_ok ? 0 : 1) + (d->sht_ok ? 0 : 1);
     lcd_band_begin(0, 34, C_BG);
     lcd_band_rect(0, 0, LCD_W, 26, C_HEAD);
+    if (!d->mark && d->alarm != 1 && d->net[0] != '\0' && d->phase % 2 == 1) {
+        lcd_band_text(6, 5, d->net, &f16, C_WHITE);
+        lcd_band_end();
+        return;
+    }
     lcd_band_text(6, 5, "AirGuard-E9", &f16, C_WHITE);
     if (d->mark) {
         lcd_band_rect(LCD_W - 76, 0, 76, 26, C_INFO);
