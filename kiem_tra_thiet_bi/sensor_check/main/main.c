@@ -14,7 +14,7 @@
 #include "lcd_gfx.h"
 #include "ui.h"
 
-#define FW_VERSION "sensor_check 1.7"
+#define FW_VERSION "sensor_check 1.8"
 
 #define PMS_UART UART_NUM_1
 #define PMS_RX_PIN 17
@@ -37,14 +37,10 @@
 #define BUZZER_PWM_HZ 2700
 #define ALARM_TEST 0
 #define ALARM_LEVEL 2
-#define ALARM_CLEAR_RATIO 0.9f
+#define BTN_LONG_MS 1500
 #if ALARM_TEST
-#define ALARM_DEBOUNCE_SAMPLES 3
-#define ALARM_COOLDOWN_US (60LL * 1000000LL)
 #define ALARM_CO2_PPM 900.0f
 #else
-#define ALARM_DEBOUNCE_SAMPLES 36
-#define ALARM_COOLDOWN_US (15LL * 60LL * 1000000LL)
 #define ALARM_CO2_PPM 0.0f
 #endif
 
@@ -81,8 +77,8 @@ static bool s_sht_found;
 static uint8_t s_sht_addr;
 static volatile bool s_mark;
 static volatile int s_alarm;
-static int s_over_count;
-static int64_t s_mute_until;
+static volatile bool s_armed = true;
+static volatile bool s_over;
 static bool s_lcd_ok;
 
 static uint8_t crc8(const uint8_t *data, int len)
@@ -346,15 +342,10 @@ static void buzzer_task(void *arg)
     buzzer_set(false);
     for (;;) {
         if (s_alarm == 1) {
-            for (int i = 0; i < 3 && s_alarm == 1; i++) {
-                buzzer_set(true);
-                vTaskDelay(pdMS_TO_TICKS(150));
-                buzzer_set(false);
-                vTaskDelay(pdMS_TO_TICKS(150));
-            }
-            for (int i = 0; i < 40 && s_alarm == 1; i++) {
-                vTaskDelay(pdMS_TO_TICKS(50));
-            }
+            buzzer_set(true);
+            vTaskDelay(pdMS_TO_TICKS(400));
+            buzzer_set(false);
+            vTaskDelay(pdMS_TO_TICKS(150));
         } else {
             buzzer_set(false);
             vTaskDelay(pdMS_TO_TICKS(50));
@@ -362,10 +353,29 @@ static void buzzer_task(void *arg)
     }
 }
 
+static void button_short(void)
+{
+    if (s_alarm == 1) {
+        s_alarm = 2;
+        s_armed = false;
+        printf("INFO,Da tat coi. Bam SW2 lan nua de bat lai canh bao\n");
+    } else if (!s_armed) {
+        s_armed = true;
+        s_alarm = s_over ? 1 : 0;
+        printf("INFO,Da bat lai canh bao%s\n", s_over ? ", van vuot nguong nen coi keu ngay" : "");
+    } else {
+        s_armed = false;
+        s_alarm = 2;
+        printf("INFO,Da tat che do canh bao. Bam SW2 lan nua de bat lai\n");
+    }
+}
+
 static void button_task(void *arg)
 {
     int last = 1;
     int count = 0;
+    int64_t pressed_at = 0;
+    bool long_fired = false;
     (void)arg;
     for (;;) {
         int level = gpio_get_level(BTN_PIN);
@@ -374,18 +384,19 @@ static void button_task(void *arg)
                 last = level;
                 count = 0;
                 if (level == 0) {
-                    if (s_alarm == 1) {
-                        s_mute_until = esp_timer_get_time() + ALARM_COOLDOWN_US;
-                        s_alarm = 2;
-                        printf("INFO,Da tat coi bang nut SW2\n");
-                    } else {
-                        printf("MARK,%.1f\n", now_s());
-                        s_mark = true;
-                    }
+                    pressed_at = esp_timer_get_time();
+                    long_fired = false;
+                } else if (!long_fired) {
+                    button_short();
                 }
             }
         } else {
             count = 0;
+            if (last == 0 && !long_fired && esp_timer_get_time() - pressed_at >= (int64_t)BTN_LONG_MS * 1000LL) {
+                long_fired = true;
+                printf("MARK,%.1f\n", now_s());
+                s_mark = true;
+            }
         }
         vTaskDelay(pdMS_TO_TICKS(20));
     }
@@ -394,50 +405,24 @@ static void button_task(void *arg)
 static void alarm_update(bool pms_ok, const pms_data_t *p, bool scd_ok)
 {
     static const char *const NAMES[3] = { "PM2.5", "PM10", "CO2" };
-    static const float CLEAR[3] = { 35.4f, 154.0f, ALARM_CO2_PPM > 0.0f ? ALARM_CO2_PPM : 1000.0f };
-    float v[3] = { p->pm25, p->pm10, s_scd.co2 };
-    bool ok[3] = { pms_ok, pms_ok, scd_ok };
     int lv[3] = {
         pms_ok ? ui_level_pm25(p->pm25) : -1,
         pms_ok ? ui_level_pm10(p->pm10) : -1,
         scd_ok ? ui_level_co2(s_scd.co2) : -1,
     };
+    int worst = -1;
     if (ALARM_CO2_PPM > 0.0f && scd_ok) {
         lv[2] = s_scd.co2 >= ALARM_CO2_PPM ? ALARM_LEVEL : 0;
     }
-    int worst = -1;
-    bool over = false;
-    bool clear = true;
-    int64_t now = esp_timer_get_time();
     for (int i = 0; i < 3; i++) {
-        if (!ok[i]) {
-            continue;
-        }
-        if (lv[i] >= ALARM_LEVEL) {
-            over = true;
-            if (worst < 0 || lv[i] > lv[worst]) {
-                worst = i;
-            }
-        }
-        if (v[i] > CLEAR[i] * ALARM_CLEAR_RATIO) {
-            clear = false;
+        if (lv[i] >= ALARM_LEVEL && (worst < 0 || lv[i] > lv[worst])) {
+            worst = i;
         }
     }
-    if (s_alarm != 0) {
-        if (clear) {
-            s_alarm = 0;
-            s_over_count = 0;
-            printf("INFO,Het canh bao, tat coi\n");
-        } else if (s_alarm == 2 && now >= s_mute_until && over) {
-            s_alarm = 1;
-            printf("INFO,Het thoi gian tat coi ma van o nhiem, bat coi lai\n");
-        }
-        return;
-    }
-    s_over_count = over ? s_over_count + 1 : 0;
-    if (s_over_count >= ALARM_DEBOUNCE_SAMPLES) {
+    s_over = worst >= 0;
+    if (s_armed && s_alarm == 0 && s_over) {
         s_alarm = 1;
-        printf("INFO,Canh bao %s, bat coi\n", NAMES[worst]);
+        printf("INFO,Canh bao %s vuot nguong, bat coi. Bam SW2 de tat\n", NAMES[worst]);
     }
 }
 
@@ -482,7 +467,7 @@ void app_main(void)
     hw_init();
     printf("INFO,%s\n", FW_VERSION);
     if (ALARM_TEST) {
-        printf("INFO,BAN THU: coi khi CO2 >= %.0f ppm trong %d giay\n", (double)ALARM_CO2_PPM, ALARM_DEBOUNCE_SAMPLES * 5);
+        printf("INFO,BAN THU: coi keu ngay khi CO2 >= %.0f ppm\n", (double)ALARM_CO2_PPM);
     }
     scd_init();
     sht_init();

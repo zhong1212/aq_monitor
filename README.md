@@ -45,7 +45,7 @@ Mạch cắm ở cổng khác thì đặt cổng trước khi chạy, ví dụ `
 
 Đã chạy thử bằng dữ liệu giả lập, chưa xác nhận trên mạch:
 
-- Còi GPIO4 và nút SW2 tắt còi (firmware 1.7).
+- Còi GPIO4 và nút SW2 tắt/bật cảnh báo (firmware 1.8).
 - Web app trên điện thoại với dự báo, phát hiện bất thường và hai màn lịch sử.
 - So sánh với trạm quan trắc và chấm model dự báo trên số đo thật (cần đo đủ vài giờ đến vài ngày).
 
@@ -183,7 +183,7 @@ Khi chạy đúng, terminal in:
 Đã nạp model dự báo LightGBM
 Đã nạp autoencoder INT8 và RCA INT8, ngưỡng 0.2743
 App: http://192.168.x.y:8080   (điện thoại phải cùng Wi-Fi với laptop)
-INFO,sensor_check 1.7
+INFO,sensor_check 1.8
 10:30:05 PM2.5   23 | CO2   650 | T 24.1 | RH 55 | OK
 ```
 
@@ -223,13 +223,18 @@ LED RGB: xanh dương trong 30 giây đầu khởi động, xanh lá khi cả 3 
 Còi:
 
 - Khi khởi động còi kêu một tiếng ngắn, để biết dây còi nối đúng.
-- Cảnh báo khi PM2.5, PM10 hoặc CO₂ ở mức Kém trở lên liên tục 3 phút. Còi kêu 3 tiếng ngắn, lặp lại khoảng mỗi 3 giây.
-- Hết cảnh báo khi số đo xuống dưới ngưỡng Kém và thấp hơn ngưỡng đó 10%.
+- Còi kêu ngay khi một lần đo (5 giây một lần) có PM2.5, PM10 hoặc CO₂ ở mức Kém trở lên: PM2.5 trên 35,4 µg/m³, PM10 trên 154 µg/m³, CO₂ trên 1000 ppm.
+- Đã kêu thì kêu liên tục, kể cả khi số đo đã giảm, cho đến khi người dùng nhấn SW2.
 
 Nút SW2:
 
-- Đang cảnh báo: nhấn một lần là tắt còi ngay. Nếu sau 15 phút vẫn còn ô nhiễm thì còi kêu lại.
-- Không cảnh báo: nhấn một lần là đánh dấu sự việc (nấu ăn, mở cửa, quét nhà...). Giờ đánh dấu được ghi vào file `..._marks.csv` cạnh file log.
+| Đang ở trạng thái | Nhấn nhanh SW2 |
+|---|---|
+| Còi đang kêu (màn hình CANH BAO) | tắt còi, khóa cảnh báo (màn hình TAT COI) |
+| Đã khóa cảnh báo (màn hình TAT COI) | bật lại cảnh báo; nếu lúc đó vẫn vượt ngưỡng thì còi kêu ngay |
+| Bình thường, chưa kêu | khóa cảnh báo (màn hình TAT COI) |
+
+Nhấn giữ SW2 1,5 giây là đánh dấu sự việc (nấu ăn, mở cửa, quét nhà...). Giờ đánh dấu được ghi vào file `..._marks.csv` cạnh file log.
 
 ## 7. Web app trên điện thoại
 
@@ -255,14 +260,14 @@ Góc phải trang hiện "Mất kết nối" khi laptop không còn nhận số 
 
 ## 8. Thử còi nhanh
 
-Bản thử `sensor_check_thu.bin` báo khi CO₂ từ 900 ppm trở lên trong 15 giây, tắt còi xong 1 phút sau kêu lại nếu vẫn cao. Dừng cầu nối (Ctrl+C) rồi nạp:
+Bản thử `sensor_check_thu.bin` kêu ngay khi CO₂ từ 900 ppm trở lên (PM2.5, PM10 giữ ngưỡng như bản thường). Dừng cầu nối (Ctrl+C) rồi nạp:
 
 ```bash
 .venv/bin/python -m esptool --chip esp32s3 -p $PORT -b 460800 write-flash \
   0x10000 kiem_tra_thiet_bi/sensor_check/prebuilt/sensor_check_thu.bin
 ```
 
-Chạy lại cầu nối (mục 5). Terminal có dòng `INFO,BAN THU: coi khi CO2 >= 900 ppm trong 15 giay`. Hà hơi vào SCD41 khoảng 5 giây, sau khoảng 15 giây còi kêu và màn hình hiện CANH BAO. Nhấn SW2 để tắt.
+Chạy lại cầu nối (mục 5). Terminal có dòng `INFO,BAN THU: coi keu ngay khi CO2 >= 900 ppm`. Hà hơi vào SCD41 vài giây, trong khoảng 5 giây còi kêu liên tục và màn hình hiện CANH BAO. Nhấn SW2 để tắt, nhấn lần nữa để bật lại cảnh báo.
 
 Thử xong nạp lại bản thường (mục 4).
 
@@ -375,8 +380,9 @@ Các hằng số hay chỉnh, đều nằm ở đầu file:
 | main/main.c | `PMS_RX_PIN`, `PMS_TX_PIN`, `I2C_SDA_PIN`, `I2C_SCL_PIN`, `BTN_PIN`, `LED_*_PIN` | chân cắm |
 | main/main.c | `LED_ON` | đổi thành 0 nếu LED RGB loại anode chung |
 | main/main.c | `BUZZER_PIN`, `BUZZER_ON_LEVEL`, `BUZZER_PWM_HZ` | còi; dùng BJT PNP thì `BUZZER_ON_LEVEL 0`; `BUZZER_PWM_HZ 0` để bật tắt thẳng |
-| main/main.c | `ALARM_TEST` | 1 là bản thử còi (CO₂ 900 ppm, 15 giây) |
-| main/main.c | `ALARM_LEVEL`, `ALARM_DEBOUNCE_SAMPLES`, `ALARM_COOLDOWN_US` | mức báo (2 là Kém), số mẫu 5 giây phải vượt liên tục, thời gian tắt còi |
+| main/main.c | `ALARM_TEST` | 1 là bản thử còi (CO₂ từ 900 ppm) |
+| main/main.c | `ALARM_LEVEL` | mức bắt đầu kêu: 2 là Kém, 3 là Xấu |
+| main/main.c | `BTN_LONG_MS` | thời gian nhấn giữ SW2 để đánh dấu |
 | main/lcd_esp.c | `LCD_INVERT`, `LCD_X_GAP`, `LCD_MIRROR_X`, `LCD_MIRROR_Y` | màu ngược, lệch ngang, lật hình |
 | main/ui.c | `PM25_BOUNDS`, `PM10_BOUNDS`, `CO2_BOUNDS` | ngưỡng 6 cấp |
 
@@ -405,4 +411,4 @@ Font chữ màn hình được sinh từ DejaVu Sans Mono bằng `sensor_check/t
 - Model dự báo train trên dữ liệu DALTON (nhà ở Ấn Độ); cần chấm lại và train thêm bằng dữ liệu đo của nhóm.
 - RCA chỉ hỗ trợ 3 nguyên nhân (nấu ăn, khói đốt, bụi thô) nên không hiện trên app; cầu nối vẫn ghi vào `..._ai.csv`.
 - Autoencoder báo mọi thay đổi khác thường, kể cả lúc số đo tụt nhanh sau khi tắt bếp.
-- Cảnh báo bằng còi dùng ngưỡng cố định, chưa đổi theo profile (trẻ em, hen suyễn...) như trên app demo của nhóm.
+- Cảnh báo bằng còi dùng ngưỡng cố định, chưa đổi theo profile (trẻ em, hen suyễn...) như trên app demo của nhóm. Chế độ khóa cảnh báo không lưu qua lần khởi động lại.
