@@ -11,6 +11,10 @@ Nhóm không dùng Raspberry Pi 5 nữa. Các phần chạy trên Pi (`web_servi
 
 ![Web app](kiem_tra_thiet_bi/docs/app_tong_hop.png)
 
+Người mới tự lắp mạch và chạy từ đầu: đọc [kiem_tra_thiet_bi/HUONG_DAN_LAP_RAP.md](kiem_tra_thiet_bi/HUONG_DAN_LAP_RAP.md) (linh kiện, sơ đồ nối dây, cài đặt, chạy, kiểm tra từng chức năng, lỗi thường gặp).
+
+![Sơ đồ nối dây](kiem_tra_thiet_bi/docs/so_do_noi_day.png)
+
 ## Dùng nhanh
 
 Trên Ubuntu, cắm mạch vào cổng COM/UART rồi chạy:
@@ -69,6 +73,7 @@ Mạch cắm ở cổng khác thì đặt cổng trước khi chạy, ví dụ `
 
 ```
 kiem_tra_thiet_bi/
+  HUONG_DAN_LAP_RAP.md     hướng dẫn lắp mạch và chạy từ đầu
   cai_dat.sh, nap_firmware.sh, chay.sh   cài đặt, nạp firmware, chạy (mục Dùng nhanh)
   requirements.txt         thư viện Python kèm phiên bản đã chạy được
   requirements-ai.txt      thư viện chạy model INT8 (ai-edge-litert)
