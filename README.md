@@ -59,7 +59,7 @@ Mạch cắm ở cổng khác thì đặt cổng trước khi chạy, ví dụ `
 
 - Firmware 2.0 (Wi-Fi, web app trên chip, dự báo và phát hiện bất thường trên chip). Đã build sạch bằng ESP-IDF 5.3.2. Phần dự báo, autoencoder và phần gom số theo phút được chạy trên máy tính bằng đúng code C của firmware: so với bản Python trên 48 giờ và 6 giờ dữ liệu giả lập (có một lần nấu ăn), số trung bình từng phút trùng khớp, dự báo lệch tối đa 0,6 (µg/m³ hoặc ppm, do làm tròn số đầu vào), tỉ số điểm bất thường lệch tối đa 0,02, số phút báo bất thường giống nhau (26 phút). Autoencoder C trùng từng bit với LiteRT trên 20 vector chuẩn và 3000 đầu vào ngẫu nhiên. Phần Wi-Fi và web server chưa chạy trên mạch thật.
 - Còi GPIO4 và nút SW2 tắt/bật cảnh báo.
-- Web app trên điện thoại với dự báo, phát hiện bất thường và hai màn lịch sử.
+- Web app trên điện thoại với dự báo (kèm biểu đồ) và phát hiện bất thường ba trạng thái.
 - So sánh với trạm quan trắc và chấm model dự báo trên số đo thật (cần đo đủ vài giờ đến vài ngày).
 
 ## Mục lục
@@ -305,22 +305,13 @@ Giữ SW2 lúc cắm điện và giữ thêm 3 giây: xóa Wi-Fi đã lưu (còi
 Trang chính giống màn LCD, cộng thêm hai khung AI:
 
 - Dự báo: PM2.5 và CO₂ sau 30 và 60 phút (LightGBM), mỗi số tô màu theo cấp.
-- Phát hiện bất thường: trạng thái Bình thường / Đang theo dõi / BẤT THƯỜNG, kèm thanh điểm so với ngưỡng.
+- Phát hiện bất thường: ba ô Bình thường, Theo dõi, Bất thường; ô đang đúng được tô màu (xanh, vàng, đỏ). Theo dõi nghĩa là điểm bất thường đã vượt ngưỡng nhưng chưa đủ 3 phút liền; đủ 3 phút thì chuyển sang Bất thường.
 
 Hai khung này cần 80 phút đo liên tục mới bắt đầu chạy. Trong lúc chờ, khung ghi còn bao nhiêu phút.
 
-Bấm vào khung Dự báo để xem lịch sử, gồm hai biểu đồ:
+Bấm vào khung Dự báo để xem biểu đồ: 3 giờ vừa đo nối với dự báo 30 và 60 phút tới tính tại thời điểm hiện tại, nền tô màu theo cấp, có vạch "Bây giờ". Chọn PM2.5 hoặc CO₂ ở phía trên.
 
-1. Xu hướng và dự báo (cho người dùng): 3 giờ vừa đo nối với dự báo 1 giờ tới, nền tô màu theo cấp, có vạch "Bây giờ".
-2. Đối chiếu dự báo với thực tế (cho giáo viên): các dự báo đã đưa ra trong quá khứ, vẽ vào đúng thời điểm mà chúng nhắm tới, đặt cạnh số đo thật. Nét đứt càng bám nét liền thì model đoán càng đúng. Sai số dạng số thì xem bằng lệnh ở mục 10.
-
-![Lịch sử dự báo](kiem_tra_thiet_bi/docs/lich_su_du_bao.png)
-
-Bấm vào khung Phát hiện bất thường để xem biểu đồ điểm bất thường theo thời gian, đường ngưỡng và các phút bị báo.
-
-![Lịch sử bất thường](kiem_tra_thiet_bi/docs/lich_su_bat_thuong.png)
-
-Màn lịch sử chỉ có biểu đồ, có thể chọn PM2.5 hoặc CO₂ và khoảng 3, 12 hoặc 24 giờ.
+![Biểu đồ dự báo](kiem_tra_thiet_bi/docs/lich_su_du_bao.png)
 
 Góc phải trang hiện "Mất kết nối" khi điện thoại không còn nhận số từ mạch (rút điện, ra khỏi vùng Wi-Fi). Cuối trang có link "Cài Wi-Fi" khi trang được mở từ mạch.
 

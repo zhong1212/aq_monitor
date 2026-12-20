@@ -41,6 +41,8 @@
   .chip small { display: block; font-size: 12px; font-weight: 700; }
   .fc-msg { color: var(--grey); font-size: 15px; margin-top: 10px; line-height: 1.4; }
   .st { display: inline-block; font-size: 18px; font-weight: 800; padding: 8px 14px; border-radius: 10px; background: #3a414d; }
+  .ai3 { display: flex; gap: 8px; margin-top: 8px; }
+  .ai3 span { flex: 1; text-align: center; padding: 12px 4px; border-radius: 10px; font-size: 16px; font-weight: 800; background: #2a3039; color: #6b7480; }
   .bar { height: 10px; border-radius: 5px; background: #3a414d; margin: 12px 0 4px; position: relative; overflow: hidden; }
   .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: #2e9e44; }
   .sm { color: var(--grey); font-size: 13px; }
@@ -94,7 +96,7 @@
     <div class="right"><div class="lb">Độ ẩm</div><div class="v" id="rh">--</div></div>
   </section>
 
-  <section class="card tap" id="fcCard" onclick="openHist('fc')">
+  <section class="card tap" id="fcCard" onclick="openHist()">
     <div class="fc-h"><span>DỰ BÁO</span><span class="m" id="fcModel"></span></div>
     <div class="rule"></div>
     <table class="fc" id="fcTable" hidden>
@@ -103,37 +105,28 @@
       <tr><td>CO₂</td><td><span class="chip" id="c30">--</span></td><td><span class="chip" id="c60">--</span></td></tr>
     </table>
     <div class="fc-msg" id="fcMsg">Đang chờ số đo</div>
-    <span class="hint">Bấm để xem lịch sử dự báo ›</span>
+    <span class="hint">Bấm để xem biểu đồ dự báo ›</span>
   </section>
 
-  <section class="card tap" id="aiCard" onclick="openHist('ai')">
+  <section class="card" id="aiCard">
     <div class="fc-h"><span>PHÁT HIỆN BẤT THƯỜNG</span><span class="m">Autoencoder INT8</span></div>
     <div class="rule"></div>
-    <div id="aiBody" hidden>
-      <span class="st" id="aiState">--</span>
-      <div class="bar"><i id="aiBar"></i></div>
+    <div id="aiBody" class="ai3" hidden>
+      <span id="aiS0">Bình thường</span><span id="aiS1">Theo dõi</span><span id="aiS2">Bất thường</span>
     </div>
     <div class="fc-msg" id="aiMsg">Đang chờ số đo</div>
-    <span class="hint">Bấm để xem lịch sử bất thường ›</span>
   </section>
 
   <footer id="foot"></footer>
 </main>
 
 <div id="ov">
-  <div class="bar-top"><h2 id="ovTitle">Lịch sử</h2><button class="x" onclick="closeHist()">Đóng</button></div>
+  <div class="bar-top"><h2 id="ovTitle">Dự báo</h2><button class="x" onclick="closeHist()">Đóng</button></div>
   <div class="seg" id="segMetric">
     <button data-m="pm25" class="on">PM2.5</button><button data-m="co2">CO₂</button>
   </div>
-  <div id="userPart">
-    <div class="sec">Xu hướng và dự báo<small>3 giờ vừa qua và 1 giờ tới</small></div>
-    <div class="chartbox"><canvas id="hu"></canvas></div>
-    <div class="sec">Đối chiếu dự báo với thực tế<small>Dành cho giáo viên: dự báo trong quá khứ so với số đo thật</small></div>
-  </div>
-  <div class="seg" id="segHours">
-    <button data-h="3">3 giờ</button><button data-h="12">12 giờ</button><button data-h="24" class="on">24 giờ</button>
-  </div>
-  <div class="chartbox"><canvas id="hc"></canvas></div>
+  <div class="sec">Xu hướng và dự báo<small>3 giờ vừa qua và 1 giờ tới</small></div>
+  <div class="chartbox"><canvas id="hu"></canvas></div>
   <div class="note" id="ovNote"></div>
   <div style="height:30px"></div>
 </div>
@@ -222,13 +215,13 @@ function renderAI(j, now) {
   } else {
     $("aiBody").hidden = false;
     $("aiMsg").hidden = true;
-    const st = $("aiState");
-    if (a.is_anomaly) { st.textContent = "BẤT THƯỜNG"; st.style.background = "#d62b2b"; st.style.color = "#fff"; }
-    else if (a.hot_min > 0) { st.textContent = "Đang theo dõi " + a.hot_min + "/" + a.debounce_min + " phút"; st.style.background = "#e6b800"; st.style.color = "#000"; }
-    else { st.textContent = "Bình thường"; st.style.background = "#2e9e44"; st.style.color = "#fff"; }
-    const pct = Math.min(100, (a.ratio / 3) * 100);
-    $("aiBar").style.width = pct + "%";
-    $("aiBar").style.background = a.ratio > 1 ? "#d62b2b" : (a.ratio > 0.6 ? "#e6b800" : "#2e9e44");
+    const k = a.is_anomaly ? 2 : (a.hot_min > 0 ? 1 : 0);
+    const on = [["#2e9e44", "#fff"], ["#e6b800", "#000"], ["#d62b2b", "#fff"]];
+    for (let i = 0; i < 3; i++) {
+      const el = $("aiS" + i);
+      el.style.background = i === k ? on[i][0] : "";
+      el.style.color = i === k ? on[i][1] : "";
+    }
   }
 }
 
@@ -283,14 +276,10 @@ async function tick() {
     badge("Mất kết nối", "off");
   }
 }
-const hs = { kind: "fc", metric: "pm25", hours: 24, chart: null, timer: null };
+const hs = { metric: "pm25", timer: null };
 const hhmm = (t) => { const d = new Date(t * 1000); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
 
-function openHist(kind) {
-  hs.kind = kind;
-  $("ovTitle").textContent = kind === "fc" ? "Lịch sử dự báo" : "Lịch sử phát hiện bất thường";
-  $("segMetric").style.display = kind === "fc" ? "flex" : "none";
-  $("userPart").style.display = kind === "fc" ? "block" : "none";
+function openHist() {
   $("ovNote").textContent = "";
   $("ov").classList.add("show");
   document.body.style.overflow = "hidden";
@@ -309,11 +298,6 @@ function closeHist() {
 document.querySelectorAll("#segMetric button").forEach((b) => b.onclick = () => {
   hs.metric = b.dataset.m;
   document.querySelectorAll("#segMetric button").forEach((x) => x.classList.toggle("on", x === b));
-  loadHist();
-});
-document.querySelectorAll("#segHours button").forEach((b) => b.onclick = () => {
-  hs.hours = +b.dataset.h;
-  document.querySelectorAll("#segHours button").forEach((x) => x.classList.toggle("on", x === b));
   loadHist();
 });
 
@@ -345,26 +329,6 @@ const bandPlugin = {
 };
 const charts = {};
 
-function drawChart(datasets, yTitle, extra) {
-  if (typeof Chart === "undefined") { $("ovNote").textContent = "Không tải được thư viện biểu đồ."; return; }
-  const cfg = {
-    type: "line",
-    data: { datasets },
-    options: {
-      animation: false, maintainAspectRatio: false, parsing: false,
-      interaction: { mode: "nearest", axis: "x", intersect: false },
-      plugins: { legend: { labels: { boxWidth: 14, font: { size: 12 } } },
-                 tooltip: { callbacks: { title: (it) => it.length ? hhmm(it[0].parsed.x) : "" } } },
-      scales: {
-        x: { type: "linear", ticks: { maxTicksLimit: 6, callback: (v) => hhmm(v) } },
-        y: Object.assign({ title: { display: true, text: yTitle } }, extra || {}),
-      },
-    },
-  };
-  if (hs.chart) hs.chart.destroy();
-  hs.chart = new Chart($("hc"), cfg);
-}
-
 function drawUser(meas, fc, metric) {
   if (typeof Chart === "undefined") return;
   const unit = metric === "pm25" ? "µg/m³" : "ppm";
@@ -382,7 +346,7 @@ function drawUser(meas, fc, metric) {
       plugins: { legend: { labels: { boxWidth: 14, font: { size: 12 } } }, bands: { bounds: BOUNDS[metric], now: nowT },
                  tooltip: { callbacks: { title: (it) => it.length ? hhmm(it[0].parsed.x) : "" } } },
       scales: {
-        x: { type: "linear", min: nowT - 3 * 3600, max: nowT + 3600, ticks: { stepSize: 3600, callback: (v) => hhmm(v) } },
+        x: { type: "linear", min: nowT - 3 * 3600, max: Math.max(nowT + 3600, ...fc.map((p) => p.x)) + 300, ticks: { stepSize: 3600, callback: (v) => hhmm(v) } },
         y: { min: 0, suggestedMax: ymax, title: { display: true, text: unit } },
       },
     },
@@ -396,54 +360,24 @@ function drawUser(meas, fc, metric) {
 
 async function loadHist() {
   try {
-    if (hs.kind === "fc") {
-      const [h, fh] = await Promise.all([
-        getJ("/api/history?metric=" + hs.metric + "&hours=" + Math.min(hs.hours, 24)),
-        getJ("/api/forecast_history?hours=" + hs.hours),
-      ]);
-      const k30 = hs.metric === "pm25" ? 1 : 3, k60 = k30 + 1;
-      const meas = (h.points || []).map(([t, v]) => ({ x: t, y: v }));
-      const byT = new Map((h.points || []).map(([t, v]) => [t, v]));
-      const fp = fh.points || [];
-      const p30 = fp.map((p) => ({ x: p[0] + 1800, y: p[k30] }));
-      const p60 = fp.map((p) => ({ x: p[0] + 3600, y: p[k60] }));
-      const t0 = nowS() - hs.hours * 3600;
-      const latest = (await getJ("/api/latest")).topics || {};
-      const f = latest["aq/forecast"];
-      const t3 = nowS() - 3 * 3600;
-      const m3 = meas.filter((p) => p.x > t3);
-      const fresh = f && nowS() - Date.parse(f.ts) / 1000 < 180 && m3.length;
-      const fts = fresh ? Date.parse(f.ts) / 1000 : 0;
-      const fcLine = fresh ? [{ x: m3[m3.length - 1].x, y: m3[m3.length - 1].y }, { x: fts + 1800, y: f[hs.metric][0] }, { x: fts + 3600, y: f[hs.metric][1] }] : [];
-      drawUser(m3, fcLine, hs.metric);
-
-      drawChart([
-        { label: "Đo thực tế", data: meas.filter((p) => p.x > t0), borderColor: "#003466", borderWidth: 2, pointRadius: 0 },
-        { label: "Dự báo +30 phút", data: p30, borderColor: "#d62b2b", borderWidth: 1.5, borderDash: [6, 4], pointRadius: 0 },
-        { label: "Dự báo +60 phút", data: p60, borderColor: "#f07f13", borderWidth: 1.5, borderDash: [2, 3], pointRadius: 0 },
-      ], hs.metric === "pm25" ? "PM2.5 (µg/m³)" : "CO₂ (ppm)");
-      $("ovNote").textContent = fp.length ? "" : "Chưa có dự báo. Model cần 80 phút đo liên tục.";
-    } else {
-      const a = await getJ("/api/ai_history?hours=" + hs.hours);
-      const pts = a.points || [];
-      const ratio = pts.map(([t, r]) => ({ x: t, y: r }));
-      const anom = pts.filter((p) => p[2]).map(([t, r]) => ({ x: t, y: r }));
-      const xs = pts.map((p) => p[0]);
-      const thr = xs.length ? [{ x: xs[0], y: 1 }, { x: xs[xs.length - 1], y: 1 }] : [];
-      drawChart([
-        { label: "Điểm bất thường (lần ngưỡng)", data: ratio, borderColor: "#003466", borderWidth: 2, pointRadius: 0 },
-        { label: "Ngưỡng", data: thr, borderColor: "#d62b2b", borderWidth: 1.5, borderDash: [6, 4], pointRadius: 0 },
-        { label: "Phút bị báo bất thường", data: anom, borderColor: "#d62b2b", backgroundColor: "#d62b2b", showLine: false, pointRadius: 3 },
-      ], "Lần ngưỡng", { min: 0, suggestedMax: 2 });
-      $("ovNote").textContent = pts.length ? "" : "Chưa có dữ liệu. Model cần 80 phút đo liên tục.";
-    }
+    const [h, latest] = await Promise.all([
+      getJ("/api/history?metric=" + hs.metric + "&hours=3"),
+      getJ("/api/latest"),
+    ]);
+    const t3 = nowS() - 3 * 3600;
+    const m3 = (h.points || []).map(([t, v]) => ({ x: t, y: v })).filter((p) => p.x > t3);
+    const f = (latest.topics || {})["aq/forecast"];
+    const fresh = f && nowS() - Date.parse(f.ts) / 1000 < 180 && m3.length;
+    const fts = fresh ? Date.parse(f.ts) / 1000 : 0;
+    const fcLine = fresh ? [{ x: m3[m3.length - 1].x, y: m3[m3.length - 1].y }, { x: fts + 1800, y: f[hs.metric][0] }, { x: fts + 3600, y: f[hs.metric][1] }] : [];
+    drawUser(m3, fcLine, hs.metric);
+    $("ovNote").textContent = fresh ? "" : "Chưa có dự báo. Model cần 80 phút đo liên tục.";
   } catch (e) {
-    $("ovNote").textContent = "Không tải được lịch sử: " + e.message;
+    $("ovNote").textContent = "Không tải được dữ liệu: " + e.message;
   }
 }
 
-if (location.hash === "#du-bao") openHist("fc");
-if (location.hash === "#bat-thuong") openHist("ai");
+if (location.hash === "#du-bao") openHist();
 
 tick();
 setInterval(tick, 2000);

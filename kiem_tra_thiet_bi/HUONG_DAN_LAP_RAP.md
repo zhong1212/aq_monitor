@@ -220,8 +220,8 @@ Thử xong, nạp lại bản thường: `kiem_tra_thiet_bi/nap_firmware.sh`.
 Kiểm tra phần AI (chạy trên chip): để mạch chạy liên tục ít nhất 80 phút, đã có giờ (vào Wi-Fi nhà có Internet, hoặc đã mở trang một lần từ điện thoại). Sau đó:
 - Khung Dự báo trên app có số cho 30 và 60 phút tới, góc khung ghi "LightGBM trên ESP32-S3".
 - Khung Phát hiện bất thường hiện "Bình thường".
-- Bấm vào hai khung này để xem biểu đồ lịch sử.
-- Nấu ăn hoặc đốt hương gần máy, sau vài phút khung bất thường chuyển sang "BẤT THƯỜNG".
+- Bấm vào khung Dự báo để xem biểu đồ 3 giờ vừa đo nối với dự báo 1 giờ tới.
+- Nấu ăn hoặc đốt hương gần máy, sau vài phút khung bất thường chuyển từ Bình thường sang Theo dõi (vàng), rồi Bất thường (đỏ).
 
 Nếu chạy cả cầu nối trên laptop, có thể mở trang trên mạch và trang trên laptop cạnh nhau: hai bên tính độc lập trên cùng số đo nên số dự báo phải gần như giống nhau. Đây là cách kiểm tra AI trên chip chạy đúng.
 
