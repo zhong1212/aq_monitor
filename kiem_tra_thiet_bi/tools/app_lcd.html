@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#181c22">
+<title>AirGuard-E9</title>
+<style>
+  :root { --bg: #000; --head: #181c22; --card: #282e38; --grey: #969eaa; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { min-height: 100vh; display: flex; justify-content: center; }
+  main { width: 100%; max-width: 460px; padding: 0 0 24px; }
+  header { background: var(--head); display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; padding-top: max(14px, env(safe-area-inset-top)); }
+  header h1 { font-size: 20px; font-weight: 700; letter-spacing: .3px; }
+  .badge { font-size: 14px; font-weight: 700; padding: 6px 12px; border-radius: 8px; visibility: hidden; }
+  .badge.show { visibility: visible; }
+  .badge.err { background: #d62b2b; }
+  .badge.mark { background: #3c6ec8; }
+  .badge.off { background: #555; }
+  .card { margin: 14px 12px 0; border-radius: 16px; padding: 16px 18px; background: var(--card); }
+  .top { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-size: 16px; letter-spacing: .5px; }
+  .top .unit { font-weight: 500; opacity: .9; }
+  .rule { height: 1px; background: currentColor; opacity: .55; margin: 10px 0 6px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; }
+  .row .lb { font-size: 17px; font-weight: 600; }
+  .row .v { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .big { text-align: center; font-size: 64px; font-weight: 800; line-height: 1.1; margin: 8px 0 2px; font-variant-numeric: tabular-nums; }
+  .lvl { text-align: center; font-size: 18px; font-weight: 700; margin-top: 6px; }
+  .climate { display: flex; justify-content: space-between; align-items: center; }
+  .climate .v { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .climate .lb { font-size: 13px; color: var(--grey); margin-bottom: 2px; }
+  .climate .right { text-align: right; }
+  .fc-h { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-size: 16px; letter-spacing: .5px; }
+  .fc-h .m { font-weight: 500; font-size: 12px; color: var(--grey); letter-spacing: 0; }
+  table.fc { width: 100%; border-collapse: separate; border-spacing: 0 8px; margin-top: 6px; }
+  table.fc th { font-size: 13px; color: var(--grey); font-weight: 600; text-align: center; }
+  table.fc th:first-child, table.fc td:first-child { text-align: left; }
+  table.fc td:first-child { font-size: 17px; font-weight: 600; }
+  .chip { display: inline-block; min-width: 86px; text-align: center; padding: 6px 8px; border-radius: 10px; font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; background: #3a414d; }
+  .chip small { display: block; font-size: 12px; font-weight: 700; }
+  .fc-msg { color: var(--grey); font-size: 15px; margin-top: 10px; line-height: 1.4; }
+  .st { display: inline-block; font-size: 18px; font-weight: 800; padding: 8px 14px; border-radius: 10px; background: #3a414d; }
+  .bar { height: 10px; border-radius: 5px; background: #3a414d; margin: 12px 0 4px; position: relative; overflow: hidden; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: #2e9e44; }
+  .sm { color: var(--grey); font-size: 13px; }
+  .cause { font-size: 16px; font-weight: 800; margin-top: 12px; }
+  ul.ev { margin: 6px 0 0 18px; font-size: 14px; line-height: 1.5; color: #dfe3e8; }
+  .tap { cursor: pointer; }
+  .tap .hint { display: block; text-align: right; color: var(--grey); font-size: 13px; margin-top: 10px; }
+  #ov { position: fixed; inset: 0; background: #000; z-index: 10; overflow-y: auto; display: none; }
+  #ov.show { display: block; }
+  #ov .bar-top { position: sticky; top: 0; background: var(--head); display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; padding-top: max(14px, env(safe-area-inset-top)); }
+  #ov .bar-top h2 { font-size: 18px; }
+  #ov .x { background: #3a414d; color: #fff; border: 0; border-radius: 10px; font-size: 16px; font-weight: 700; padding: 8px 14px; }
+  .seg { display: flex; gap: 8px; margin: 14px 12px 0; flex-wrap: wrap; }
+  .seg button { flex: 1; background: #282e38; color: #fff; border: 0; border-radius: 10px; padding: 10px 6px; font-size: 15px; font-weight: 700; }
+  .seg button.on { background: #3c6ec8; }
+  .chartbox { margin: 14px 12px 0; background: #fff; border-radius: 16px; padding: 10px; height: 320px; }
+  .note { margin: 12px 16px 0; color: #cfd5dc; font-size: 14px; line-height: 1.5; }
+  .sec { margin: 22px 16px 0; font-size: 16px; font-weight: 800; letter-spacing: .3px; }
+  .sec small { display: block; font-weight: 500; color: var(--grey); font-size: 13px; margin-top: 2px; }
+  .say { margin: 12px 16px 0; font-size: 17px; font-weight: 700; line-height: 1.45; }
+  table.mt { margin: 12px 12px 0; width: calc(100% - 24px); border-collapse: collapse; font-size: 14px; }
+  table.mt th, table.mt td { padding: 8px 6px; text-align: right; border-bottom: 1px solid #333a44; }
+  table.mt th:first-child, table.mt td:first-child { text-align: left; }
+  table.mt th { color: var(--grey); font-weight: 600; }
+  .good { color: #4cc767; font-weight: 800; }
+  .bad { color: #ff6b6b; font-weight: 800; }
+  footer { text-align: center; color: #666; font-size: 12px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>AirGuard-E9</h1><span id="badge" class="badge"></span></header>
+
+  <section id="dust" class="card">
+    <div class="top"><span>BỤI MỊN</span><span class="unit">µg/m³</span></div>
+    <div class="rule"></div>
+    <div class="row"><span class="lb">PM1</span><span class="v" id="pm1">--</span></div>
+    <div class="row"><span class="lb">PM2.5</span><span class="v" id="pm25">--</span></div>
+    <div class="row"><span class="lb">PM10</span><span class="v" id="pm10">--</span></div>
+    <div class="lvl" id="dustLvl">Đang chờ số đo</div>
+  </section>
+
+  <section id="co2Card" class="card">
+    <div class="top"><span>CO₂</span><span class="unit">ppm</span></div>
+    <div class="big" id="co2">--</div>
+    <div class="lvl" id="co2Lvl">Đang chờ số đo</div>
+  </section>
+
+  <section class="card climate">
+    <div><div class="lb">Nhiệt độ</div><div class="v" id="temp">--</div></div>
+    <div class="right"><div class="lb">Độ ẩm</div><div class="v" id="rh">--</div></div>
+  </section>
+
+  <section class="card tap" id="fcCard" onclick="openHist('fc')">
+    <div class="fc-h"><span>DỰ BÁO</span><span class="m" id="fcModel"></span></div>
+    <div class="rule"></div>
+    <table class="fc" id="fcTable" hidden>
+      <tr><th></th><th>+30 phút</th><th>+60 phút</th></tr>
+      <tr><td>PM2.5</td><td><span class="chip" id="p30">--</span></td><td><span class="chip" id="p60">--</span></td></tr>
+      <tr><td>CO₂</td><td><span class="chip" id="c30">--</span></td><td><span class="chip" id="c60">--</span></td></tr>
+    </table>
+    <div class="fc-msg" id="fcMsg">Đang chờ số đo</div>
+    <span class="hint">Bấm để xem lịch sử dự báo ›</span>
+  </section>
+
+  <section class="card tap" id="aiCard" onclick="openHist('ai')">
+    <div class="fc-h"><span>PHÁT HIỆN BẤT THƯỜNG</span><span class="m">Autoencoder INT8</span></div>
+    <div class="rule"></div>
+    <div id="aiBody" hidden>
+      <span class="st" id="aiState">--</span>
+      <div class="bar"><i id="aiBar"></i></div>
+    </div>
+    <div class="fc-msg" id="aiMsg">Đang chờ số đo</div>
+    <span class="hint">Bấm để xem lịch sử bất thường ›</span>
+  </section>
+
+  <footer id="foot"></footer>
+</main>
+
+<div id="ov">
+  <div class="bar-top"><h2 id="ovTitle">Lịch sử</h2><button class="x" onclick="closeHist()">Đóng</button></div>
+  <div class="seg" id="segMetric">
+    <button data-m="pm25" class="on">PM2.5</button><button data-m="co2">CO₂</button>
+  </div>
+  <div id="userPart">
+    <div class="sec">Xu hướng và dự báo<small>3 giờ vừa qua và 1 giờ tới</small></div>
+    <div class="chartbox"><canvas id="hu"></canvas></div>
+    <div class="sec">Đối chiếu dự báo với thực tế<small>Dành cho giáo viên: dự báo trong quá khứ so với số đo thật</small></div>
+  </div>
+  <div class="seg" id="segHours">
+    <button data-h="3">3 giờ</button><button data-h="12">12 giờ</button><button data-h="24" class="on">24 giờ</button>
+  </div>
+  <div class="chartbox"><canvas id="hc"></canvas></div>
+  <div class="note" id="ovNote"></div>
+  <div style="height:30px"></div>
+</div>
+<script src="/chart.umd.min.js"></script>
+<script>
+const LEVELS = [
+  { name: "Tốt", color: "#2e9e44" },
+  { name: "Trung bình", color: "#e6b800" },
+  { name: "Kém", color: "#f07f13" },
+  { name: "Xấu", color: "#d62b2b" },
+  { name: "Rất xấu", color: "#7b3fa0" },
+  { name: "Nguy hại", color: "#7e1f2a" },
+];
+const BOUNDS = {
+  pm25: [9.0, 35.4, 55.4, 125.4, 225.4],
+  pm10: [54, 154, 254, 354, 424],
+  co2: [799, 1000, 1500, 2000, 5000],
+};
+const $ = (id) => document.getElementById(id);
+const isNum = (v) => typeof v === "number" && isFinite(v);
+const level = (k, v) => { const b = BOUNDS[k]; for (let i = 0; i < b.length; i++) if (v <= b[i]) return i; return 5; };
+const paint = (el, lv) => {
+  if (lv < 0) { el.style.background = ""; el.style.color = "#fff"; return; }
+  el.style.background = LEVELS[lv].color;
+  el.style.color = lv === 1 ? "#000" : "#fff";
+};
+const show = (id, v, dp = 0, suf = "") => { $(id).textContent = isNum(v) ? v.toFixed(dp) + suf : "--"; };
+
+function badge(text, cls) {
+  const b = $("badge");
+  b.className = "badge" + (text ? " show " + cls : "");
+  b.textContent = text || "";
+}
+
+function render(j) {
+  const raw = (j.topics || {})["aq/sensor/raw"];
+  const now = Date.now() / 1000;
+  if (!raw) { badge("", ""); return; }
+  const f = raw.flags || {};
+  const age = now - Date.parse(raw.ts) / 1000;
+  const stale = !(age < 20);
+
+  const pmOk = !stale && f.pms_ok && isNum(raw.pm25);
+  show("pm1", pmOk ? raw.pm1 : null); show("pm25", pmOk ? raw.pm25 : null); show("pm10", pmOk ? raw.pm10 : null);
+  let dl = -1;
+  if (pmOk) dl = Math.max(level("pm25", raw.pm25), isNum(raw.pm10) ? level("pm10", raw.pm10) : 0);
+  paint($("dust"), dl);
+  $("dustLvl").textContent = dl >= 0 ? LEVELS[dl].name : (stale ? "Mất kết nối" : "Lỗi cảm biến");
+
+  const coOk = !stale && f.scd_ok && isNum(raw.co2);
+  show("co2", coOk ? raw.co2 : null);
+  const cl = coOk ? level("co2", raw.co2) : -1;
+  paint($("co2Card"), cl);
+  $("co2Lvl").textContent = cl >= 0 ? LEVELS[cl].name : (stale ? "Mất kết nối" : "Lỗi cảm biến");
+
+  show("temp", stale ? null : raw.temp, 1, "°C");
+  show("rh", stale ? null : raw.rh, 0, "%");
+
+  const bad = [];
+  if (!f.pms_ok) bad.push("PMS");
+  if (!f.scd_ok) bad.push("SCD");
+  if (f.sht_ok === false) bad.push("SHT");
+  if (stale) badge("Mất kết nối", "off");
+  else if (isNum(j.mark_ts) && now - j.mark_ts < 6) badge("ĐÁNH DẤU", "mark");
+  else if (bad.length) badge(bad.length === 1 ? "Lỗi " + bad[0] : "Lỗi " + bad.length + " cảm biến", "err");
+  else badge("", "");
+  $("foot").textContent = "Cập nhật " + String(raw.ts).slice(11, 19);
+  renderForecast(j, now);
+  renderAI(j, now);
+}
+
+function esc(t) { return String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function renderAI(j, now) {
+  const a = (j.topics || {})["aq/ai"];
+  const fresh = a && now - Date.parse(a.ts) / 1000 < 180;
+  if (!j.edge_on) {
+    $("aiBody").hidden = true;
+    $("aiMsg").hidden = false;
+    $("aiMsg").textContent = "Chưa bật model AI. Chạy cầu nối kèm --ai-dir để có phần này.";
+  } else if (!fresh) {
+    $("aiBody").hidden = true;
+    $("aiMsg").hidden = false;
+    $("aiMsg").textContent = "Model cần 80 phút đo liên tục. Còn khoảng " + Math.max(1, 80 - (j.run_min || 0)) + " phút nữa.";
+  } else {
+    $("aiBody").hidden = false;
+    $("aiMsg").hidden = true;
+    const st = $("aiState");
+    if (a.is_anomaly) { st.textContent = "BẤT THƯỜNG"; st.style.background = "#d62b2b"; st.style.color = "#fff"; }
+    else if (a.hot_min > 0) { st.textContent = "Đang theo dõi " + a.hot_min + "/" + a.debounce_min + " phút"; st.style.background = "#e6b800"; st.style.color = "#000"; }
+    else { st.textContent = "Bình thường"; st.style.background = "#2e9e44"; st.style.color = "#fff"; }
+    const pct = Math.min(100, (a.ratio / 3) * 100);
+    $("aiBar").style.width = pct + "%";
+    $("aiBar").style.background = a.ratio > 1 ? "#d62b2b" : (a.ratio > 0.6 ? "#e6b800" : "#2e9e44");
+  }
+}
+
+function chip(id, key, v) {
+  const el = $(id);
+  if (!isNum(v)) { el.textContent = "--"; el.style.background = ""; el.style.color = "#fff"; return; }
+  const lv = level(key, v);
+  el.innerHTML = Math.round(v) + "<small>" + LEVELS[lv].name + "</small>";
+  el.style.background = LEVELS[lv].color;
+  el.style.color = lv === 1 ? "#000" : "#fff";
+}
+
+function renderForecast(j, now) {
+  const f = (j.topics || {})["aq/forecast"];
+  const fresh = f && now - Date.parse(f.ts) / 1000 < 180;
+  if (!j.forecast_on) {
+    $("fcTable").hidden = true;
+    $("fcMsg").textContent = "Chưa bật model dự báo. Chạy cầu nối kèm --ai-dir để có dự báo.";
+    $("fcModel").textContent = "";
+    return;
+  }
+  if (!fresh) {
+    const left = Math.max(1, 80 - (j.run_min || 0));
+    $("fcTable").hidden = true;
+    $("fcMsg").textContent = "Model cần 80 phút đo liên tục. Còn khoảng " + left + " phút nữa.";
+    $("fcModel").textContent = "";
+    return;
+  }
+  $("fcTable").hidden = false;
+  $("fcMsg").textContent = "Dự báo lúc " + String(f.ts).slice(11, 16) + " cho 30 và 60 phút tới.";
+  $("fcModel").textContent = f.model || "";
+  chip("p30", "pm25", f.pm25 && f.pm25[0]);
+  chip("p60", "pm25", f.pm25 && f.pm25[1]);
+  chip("c30", "co2", f.co2 && f.co2[0]);
+  chip("c60", "co2", f.co2 && f.co2[1]);
+}
+
+async function tick() {
+  try {
+    const r = await fetch("/api/latest", { cache: "no-store" });
+    render(await r.json());
+  } catch (_) {
+    badge("Mất kết nối", "off");
+  }
+}
+const hs = { kind: "fc", metric: "pm25", hours: 24, chart: null, timer: null };
+const hhmm = (t) => { const d = new Date(t * 1000); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+
+function openHist(kind) {
+  hs.kind = kind;
+  $("ovTitle").textContent = kind === "fc" ? "Lịch sử dự báo" : "Lịch sử phát hiện bất thường";
+  $("segMetric").style.display = kind === "fc" ? "flex" : "none";
+  $("userPart").style.display = kind === "fc" ? "block" : "none";
+  $("ovNote").textContent = "";
+  $("ov").classList.add("show");
+  document.body.style.overflow = "hidden";
+  loadHist();
+  clearInterval(hs.timer);
+  hs.timer = setInterval(loadHist, 60000);
+}
+
+function closeHist() {
+  $("ov").classList.remove("show");
+  document.body.style.overflow = "";
+  clearInterval(hs.timer);
+  if (location.hash) history.replaceState(null, "", location.pathname);
+}
+
+document.querySelectorAll("#segMetric button").forEach((b) => b.onclick = () => {
+  hs.metric = b.dataset.m;
+  document.querySelectorAll("#segMetric button").forEach((x) => x.classList.toggle("on", x === b));
+  loadHist();
+});
+document.querySelectorAll("#segHours button").forEach((b) => b.onclick = () => {
+  hs.hours = +b.dataset.h;
+  document.querySelectorAll("#segHours button").forEach((x) => x.classList.toggle("on", x === b));
+  loadHist();
+});
+
+async function getJ(u) { const r = await fetch(u, { cache: "no-store" }); return r.json(); }
+
+const bandPlugin = {
+  id: "bands",
+  beforeDraw(c, args, o) {
+    if (!o || !o.bounds) return;
+    const { ctx, chartArea: a, scales: { y } } = c;
+    let lo = 0;
+    ctx.save();
+    o.bounds.concat([Infinity]).forEach((hi, i) => {
+      const top = y.getPixelForValue(Math.min(hi, y.max)), bot = y.getPixelForValue(Math.max(lo, y.min));
+      if (bot > top) { ctx.fillStyle = LEVELS[i].color + "2e"; ctx.fillRect(a.left, top, a.right - a.left, bot - top); }
+      lo = hi;
+    });
+    ctx.restore();
+  },
+  afterDraw(c, args, o) {
+    if (!o || !o.now) return;
+    const { ctx, chartArea: a, scales: { x } } = c;
+    const px = x.getPixelForValue(o.now);
+    ctx.save();
+    ctx.strokeStyle = "#444"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = "#222"; ctx.font = "bold 12px system-ui"; ctx.fillText("Bây giờ", px + 4, a.top + 12);
+    ctx.restore();
+  },
+};
+const charts = {};
+
+function drawChart(datasets, yTitle, extra) {
+  if (typeof Chart === "undefined") { $("ovNote").textContent = "Không tải được thư viện biểu đồ."; return; }
+  const cfg = {
+    type: "line",
+    data: { datasets },
+    options: {
+      animation: false, maintainAspectRatio: false, parsing: false,
+      interaction: { mode: "nearest", axis: "x", intersect: false },
+      plugins: { legend: { labels: { boxWidth: 14, font: { size: 12 } } },
+                 tooltip: { callbacks: { title: (it) => it.length ? hhmm(it[0].parsed.x) : "" } } },
+      scales: {
+        x: { type: "linear", ticks: { maxTicksLimit: 6, callback: (v) => hhmm(v) } },
+        y: Object.assign({ title: { display: true, text: yTitle } }, extra || {}),
+      },
+    },
+  };
+  if (hs.chart) hs.chart.destroy();
+  hs.chart = new Chart($("hc"), cfg);
+}
+
+function drawUser(meas, fc, metric) {
+  if (typeof Chart === "undefined") return;
+  const unit = metric === "pm25" ? "µg/m³" : "ppm";
+  const all = meas.map((p) => p.y).concat(fc.map((p) => p.y));
+  const ymax = Math.max(...all, metric === "pm25" ? 40 : 1000) * 1.15;
+  const nowT = meas.length ? meas[meas.length - 1].x : Date.now() / 1000;
+  const cfg = {
+    type: "line",
+    data: { datasets: [
+      { label: "Đã đo", data: meas, borderColor: "#003466", borderWidth: 2.5, pointRadius: 0 },
+      { label: "Dự báo", data: fc, borderColor: "#c01f32", borderWidth: 2.5, borderDash: [7, 5], pointRadius: fc.map((p, i) => i ? 5 : 0), pointBackgroundColor: "#c01f32" },
+    ] },
+    options: {
+      animation: false, maintainAspectRatio: false, parsing: false,
+      plugins: { legend: { labels: { boxWidth: 14, font: { size: 12 } } }, bands: { bounds: BOUNDS[metric], now: nowT },
+                 tooltip: { callbacks: { title: (it) => it.length ? hhmm(it[0].parsed.x) : "" } } },
+      scales: {
+        x: { type: "linear", min: nowT - 3 * 3600, max: nowT + 3600, ticks: { stepSize: 3600, callback: (v) => hhmm(v) } },
+        y: { min: 0, suggestedMax: ymax, title: { display: true, text: unit } },
+      },
+    },
+    plugins: [bandPlugin],
+  };
+  if (charts.u) charts.u.destroy();
+  charts.u = new Chart($("hu"), cfg);
+}
+
+
+
+async function loadHist() {
+  try {
+    if (hs.kind === "fc") {
+      const [h, fh] = await Promise.all([
+        getJ("/api/history?metric=" + hs.metric + "&hours=" + Math.min(hs.hours, 24)),
+        getJ("/api/forecast_history?hours=" + hs.hours),
+      ]);
+      const k30 = hs.metric === "pm25" ? 1 : 3, k60 = k30 + 1;
+      const meas = (h.points || []).map(([t, v]) => ({ x: t, y: v }));
+      const byT = new Map((h.points || []).map(([t, v]) => [t, v]));
+      const fp = fh.points || [];
+      const p30 = fp.map((p) => ({ x: p[0] + 1800, y: p[k30] }));
+      const p60 = fp.map((p) => ({ x: p[0] + 3600, y: p[k60] }));
+      const t0 = Date.now() / 1000 - hs.hours * 3600;
+      const latest = (await getJ("/api/latest")).topics || {};
+      const f = latest["aq/forecast"];
+      const t3 = Date.now() / 1000 - 3 * 3600;
+      const m3 = meas.filter((p) => p.x > t3);
+      const fresh = f && Date.now() / 1000 - Date.parse(f.ts) / 1000 < 180 && m3.length;
+      const fts = fresh ? Date.parse(f.ts) / 1000 : 0;
+      const fcLine = fresh ? [{ x: m3[m3.length - 1].x, y: m3[m3.length - 1].y }, { x: fts + 1800, y: f[hs.metric][0] }, { x: fts + 3600, y: f[hs.metric][1] }] : [];
+      drawUser(m3, fcLine, hs.metric);
+
+      drawChart([
+        { label: "Đo thực tế", data: meas.filter((p) => p.x > t0), borderColor: "#003466", borderWidth: 2, pointRadius: 0 },
+        { label: "Dự báo +30 phút", data: p30, borderColor: "#d62b2b", borderWidth: 1.5, borderDash: [6, 4], pointRadius: 0 },
+        { label: "Dự báo +60 phút", data: p60, borderColor: "#f07f13", borderWidth: 1.5, borderDash: [2, 3], pointRadius: 0 },
+      ], hs.metric === "pm25" ? "PM2.5 (µg/m³)" : "CO₂ (ppm)");
+      $("ovNote").textContent = fp.length ? "" : "Chưa có dự báo. Model cần 80 phút đo liên tục.";
+    } else {
+      const a = await getJ("/api/ai_history?hours=" + hs.hours);
+      const pts = a.points || [];
+      const ratio = pts.map(([t, r]) => ({ x: t, y: r }));
+      const anom = pts.filter((p) => p[2]).map(([t, r]) => ({ x: t, y: r }));
+      const xs = pts.map((p) => p[0]);
+      const thr = xs.length ? [{ x: xs[0], y: 1 }, { x: xs[xs.length - 1], y: 1 }] : [];
+      drawChart([
+        { label: "Điểm bất thường (lần ngưỡng)", data: ratio, borderColor: "#003466", borderWidth: 2, pointRadius: 0 },
+        { label: "Ngưỡng", data: thr, borderColor: "#d62b2b", borderWidth: 1.5, borderDash: [6, 4], pointRadius: 0 },
+        { label: "Phút bị báo bất thường", data: anom, borderColor: "#d62b2b", backgroundColor: "#d62b2b", showLine: false, pointRadius: 3 },
+      ], "Lần ngưỡng", { min: 0, suggestedMax: 2 });
+      $("ovNote").textContent = pts.length ? "" : "Chưa có dữ liệu. Model cần 80 phút đo liên tục.";
+    }
+  } catch (e) {
+    $("ovNote").textContent = "Không tải được lịch sử: " + e.message;
+  }
+}
+
+if (location.hash === "#du-bao") openHist("fc");
+if (location.hash === "#bat-thuong") openHist("ai");
+
+tick();
+setInterval(tick, 2000);
+</script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+# AirGuard-E9: máy đo chất lượng không khí
+
+Nhánh `nguoi3/kiem-tra-thiet-bi` gom đủ những gì cần để chạy thiết bị thật trên ESP32-S3 và xem kết quả trên điện thoại:
+
+- Firmware đọc cảm biến PMS7003, SCD41, SHT31, hiện số lên màn ST7789, điều khiển LED và còi.
+- Cầu nối chạy trên laptop: đọc mạch qua USB, ghi log, chạy AI (dự báo LightGBM, phát hiện bất thường bằng autoencoder INT8) và phát web app cho điện thoại.
+- Code train và nén model AI (thư mục `ai/`, giữ nguyên từ nhánh `nguoi3/ai-ota`).
+- Công cụ kiểm tra độ chính xác của cảm biến so với trạm quan trắc, và chấm model dự báo trên số đo thật.
+
+Nhóm không dùng Raspberry Pi 5 nữa. Các phần chạy trên Pi (`web_service/`, `deploy/`, `tools/`) đã bỏ khỏi nhánh này.
+
+![Web app](kiem_tra_thiet_bi/docs/app.png)
+
+## Dùng nhanh
+
+Trên Ubuntu, cắm mạch vào cổng COM/UART rồi chạy:
+
+```bash
+git clone -b nguoi3/kiem-tra-thiet-bi https://github.com/zhong1212/aq_monitor
+cd aq_monitor
+kiem_tra_thiet_bi/cai_dat.sh
+kiem_tra_thiet_bi/nap_firmware.sh
+kiem_tra_thiet_bi/chay.sh
+```
+
+Lệnh cuối in ra địa chỉ `http://192.168.x.y:8080`. Mở địa chỉ đó trên điện thoại cùng Wi-Fi để xem web app. Dừng bằng Ctrl+C; lần sau chỉ cần chạy lại `kiem_tra_thiet_bi/chay.sh`.
+
+| Script | Việc |
+|---|---|
+| `cai_dat.sh` | tạo môi trường Python `.venv` và cài thư viện (làm một lần) |
+| `nap_firmware.sh` | tự tìm cổng và nạp firmware bản thường; `nap_firmware.sh thu` nạp bản thử còi; `nap_firmware.sh ai` nạp bản đo AI trên chip |
+| `chay.sh` | tự tìm cổng, chạy cầu nối, ghi log vào `kiem_tra_thiet_bi/logs/trong_nha.csv`; `chay.sh ngoai_troi` ghi vào file `ngoai_troi.csv` |
+
+Mạch cắm ở cổng khác thì đặt cổng trước khi chạy, ví dụ `PORT=/dev/ttyUSB0 kiem_tra_thiet_bi/chay.sh`. Các mục bên dưới giải thích chi tiết từng bước nếu cần làm bằng tay.
+
+## Tình trạng kiểm chứng
+
+Đã chạy trên mạch thật (ESP32-S3 N16R8 của người 3, Ubuntu, Python 3.14):
+
+- Nạp firmware bằng esptool, đọc được SCD41 và SHT31.
+- PMS7003 đọc được sau khi xác định TX của cảm biến nối GPIO17 (firmware tự dò và báo `INFO,PMS OK`).
+- Màn ST7789 172x320 hiện đúng bố cục.
+- Cầu nối nạp được model LightGBM, autoencoder INT8 và RCA INT8 trên Python 3.14, ghi log liên tục.
+- AI trên chip (autoencoder, RCA INT8): đã đo ngày 15/12 trên bo của nhóm, kết quả trùng từng bit với vector chuẩn (`ai/reports/hardware/`).
+
+Đã chạy thử bằng dữ liệu giả lập, chưa xác nhận trên mạch:
+
+- Còi GPIO4 và nút SW2 tắt còi (firmware 1.7).
+- Web app trên điện thoại với dự báo, phát hiện bất thường và hai màn lịch sử.
+- So sánh với trạm quan trắc và chấm model dự báo trên số đo thật (cần đo đủ vài giờ đến vài ngày).
+
+## Mục lục
+
+1. Cấu trúc thư mục
+2. Phần cứng và sơ đồ chân
+3. Cài đặt trên Linux
+4. Nạp firmware vào mạch
+5. Chạy cầu nối và mở web app
+6. Sử dụng thiết bị: màn hình, LED, nút, còi
+7. Web app trên điện thoại
+8. Thử còi nhanh
+9. Kiểm tra độ chính xác cảm biến
+10. Kiểm tra phần AI
+11. Tự build lại firmware
+12. Lỗi thường gặp
+13. Giới hạn hiện tại
+
+## 1. Cấu trúc thư mục
+
+```
+kiem_tra_thiet_bi/
+  sensor_check/            firmware ESP32-S3 (ESP-IDF 5.3)
+    main/main.c            đọc cảm biến, nút, còi, cảnh báo
+    main/ui.c              bố cục màn hình
+    main/lcd_esp.c         giao tiếp ST7789
+    prebuilt/              file đã build sẵn để nạp ngay
+  tools/
+    app_bridge.py          cầu nối: USB -> log -> AI -> web app
+    ai_engine.py           chạy autoencoder INT8 và RCA INT8 trên máy tính
+    app_lcd.html           web app
+    log_serial.py          chỉ ghi log (khi không cần app)
+    report_sensors.py      đánh giá cảm biến, so với trạm quan trắc
+    eval_forecast_device.py  chấm model dự báo trên số đo thật
+  docs/                    ảnh minh họa
+ai/                        code train, nén, model, firmware benchmark AI
+common/                    tên topic MQTT dùng chung
+docs/mqtt_contract.md      hợp đồng topic và payload
+```
+
+## 2. Phần cứng và sơ đồ chân
+
+Bo mạch: ESP32-S3 N16R8 (flash 16 MB).
+
+| Linh kiện | Chân ESP32-S3 | Ghi chú |
+|---|---|---|
+| PMS7003 / PMS5003, chân TX của cảm biến | GPIO17 | UART 9600, nguồn 5 V |
+| PMS7003 / PMS5003, chân RX của cảm biến | GPIO18 | chân SET và RESET để hở |
+| SCD41 | SDA GPIO8, SCL GPIO9 | I2C địa chỉ 0x62, nguồn 3,3 V |
+| SHT31 | SDA GPIO8, SCL GPIO9 | chung bus với SCD41, địa chỉ 0x44 (hoặc 0x45) |
+| ST7789 172x320 | CS 10, SDA 11, SCL 12, DC 13, RES 14, BLK 21 | đặt dọc |
+| LED RGB | đỏ 5, xanh lá 6, xanh dương 7 | |
+| Nút SW2 | GPIO1 | nhấn nối xuống GND, dùng điện trở kéo lên trong chip |
+| Còi | GPIO4 | qua BJT NPN, xem bảng dưới |
+
+Nối còi qua BJT NPN (ví dụ S8050, 2N2222):
+
+| Chân | Nối với |
+|---|---|
+| GPIO4 | điện trở khoảng 1 kΩ, rồi vào base |
+| Emitter | GND |
+| Collector | chân âm của còi |
+| Chân dương của còi | 5 V hoặc 3,3 V tùy loại còi |
+
+GPIO4 phát xung 2,7 kHz nên còi chủ động hay thụ động đều kêu. Với còi thụ động nên mắc thêm một diode ngược song song với còi. GND của mọi linh kiện phải nối chung với GND của ESP32.
+
+Nếu PMS không lên số, firmware tự đổi chéo chân TX/RX sau 10 giây và in ra dòng `INFO,PMS ...` cho biết kết quả.
+
+## 3. Cài đặt trên Linux
+
+Đã thử trên Ubuntu. Các lệnh dưới chạy trong terminal (kể cả terminal trong VS Code).
+
+Gói hệ thống và quyền dùng cổng USB (làm một lần):
+
+```bash
+sudo apt update
+sudo apt install -y git python3-venv python3-pip
+sudo usermod -aG dialout $USER
+```
+
+Sau lệnh `usermod`, đăng xuất rồi đăng nhập lại Linux một lần. Gõ `groups` thấy chữ `dialout` là được.
+
+Tải code và tạo môi trường Python:
+
+```bash
+git clone -b nguoi3/kiem-tra-thiet-bi https://github.com/zhong1212/aq_monitor
+cd aq_monitor
+python3 -m venv .venv
+.venv/bin/pip install -r ai/requirements-forecast.txt pyserial esptool ai-edge-litert matplotlib
+```
+
+Từ đây trở đi, mọi lệnh đều chạy trong thư mục `aq_monitor`.
+
+Nếu máy dùng Python quá mới (ví dụ 3.14) và `pip` báo không tìm thấy `onnxruntime` hoặc `ai-edge-litert`, cài Python 3.12 rồi tạo lại môi trường bằng `python3.12 -m venv .venv`.
+
+Lần sau muốn cập nhật code mới nhất của nhánh:
+
+```bash
+git pull
+```
+
+## 4. Nạp firmware vào mạch
+
+Cắm mạch vào cổng USB-C ghi "COM" hoặc "UART". Tìm tên cổng (chạy lệnh trước và sau khi cắm, cổng mới hiện ra là của mạch):
+
+```bash
+ls /dev/ttyACM* /dev/ttyUSB* 2>/dev/null
+PORT=/dev/ttyACM0
+```
+
+Nạp (bản thường):
+
+```bash
+.venv/bin/python -m esptool --chip esp32s3 -p $PORT -b 460800 write-flash \
+  0x0 kiem_tra_thiet_bi/sensor_check/prebuilt/bootloader.bin \
+  0x8000 kiem_tra_thiet_bi/sensor_check/prebuilt/partition-table.bin \
+  0x10000 kiem_tra_thiet_bi/sensor_check/prebuilt/sensor_check.bin
+```
+
+Thành công khi cuối màn hình có `Hash of data verified.`. Nếu báo không kết nối được: giữ nút BOOT, nhấn rồi thả RST, thả BOOT, chạy lại lệnh.
+
+Nếu báo `Permission denied` mà chưa đăng xuất ở bước 3, chạy tạm `sudo chmod a+rw $PORT` (mất tác dụng khi rút cáp).
+
+## 5. Chạy cầu nối và mở web app
+
+```bash
+systemd-inhibit --what=sleep:idle:handle-lid-switch .venv/bin/python kiem_tra_thiet_bi/tools/app_bridge.py \
+  --port $PORT --ai-dir ai --out kiem_tra_thiet_bi/logs/trong_nha.csv
+```
+
+Khi chạy đúng, terminal in:
+
+```
+Đã nạp model dự báo LightGBM
+Đã nạp autoencoder INT8 và RCA INT8, ngưỡng 0.2743
+App: http://192.168.x.y:8080   (điện thoại phải cùng Wi-Fi với laptop)
+INFO,sensor_check 1.7
+10:30:05 PM2.5   23 | CO2   650 | T 24.1 | RH 55 | OK
+```
+
+- `systemd-inhibit` giữ cho laptop không ngủ, kể cả khi gập màn hình.
+- Log được ghi tiếp vào cùng file mỗi lần chạy. Lịch sử 24 giờ gần nhất được nạp lại và tính lại dự báo, AI.
+- Dừng bằng Ctrl+C. Mỗi lúc chỉ một chương trình được mở cổng, nên không chạy cùng `log_serial.py`.
+
+Mở web app:
+
+- Trên laptop: `http://127.0.0.1:8080`
+- Trên điện thoại (cùng Wi-Fi): địa chỉ `http://192.168.x.y:8080` mà terminal in ra. Nếu dòng đó đã trôi mất, chạy `hostname -I` để xem IP của laptop.
+- Muốn mở nhanh lần sau: menu trình duyệt, chọn "Thêm vào màn hình chính".
+
+## 6. Sử dụng thiết bị: màn hình, LED, nút, còi
+
+![Màn hình LCD](kiem_tra_thiet_bi/docs/lcd.png)
+
+Màn hình ST7789 (cập nhật mỗi 5 giây) có 3 khung:
+
+- Bụi mịn: PM1, PM2.5, PM10. Màu và tên cấp lấy theo cấp xấu hơn giữa PM2.5 và PM10 (thang US EPA 2024). PM1 chỉ để xem.
+- CO₂: màu theo ngưỡng 800, 1000, 1500, 2000 ppm của nhóm.
+- Nhiệt độ và độ ẩm, lấy từ SHT31 (SHT31 lỗi thì lấy từ SCD41).
+
+Sáu cấp màu: Tốt (xanh lá), Trung bình (vàng), Kém (cam), Xấu (đỏ), Rất xấu (tím), Nguy hại (nâu đỏ).
+
+Góc phải dòng tiêu đề chỉ hiện khi có việc:
+
+| Ô | Nghĩa |
+|---|---|
+| CANH BAO (đỏ) | đang cảnh báo, còi đang kêu |
+| TAT COI (xanh) | đã tắt còi, cảnh báo chưa hết |
+| DANH DAU (xanh) | vừa nhấn SW2 để đánh dấu |
+| Loi PMS / Loi SCD / Loi SHT (đỏ) | cảm biến không trả số |
+
+LED RGB: xanh dương trong 30 giây đầu khởi động, xanh lá khi cả 3 cảm biến chạy, đỏ khi có cảm biến lỗi.
+
+Còi:
+
+- Khi khởi động còi kêu một tiếng ngắn, để biết dây còi nối đúng.
+- Cảnh báo khi PM2.5, PM10 hoặc CO₂ ở mức Kém trở lên liên tục 3 phút. Còi kêu 3 tiếng ngắn, lặp lại khoảng mỗi 3 giây.
+- Hết cảnh báo khi số đo xuống dưới ngưỡng Kém và thấp hơn ngưỡng đó 10%.
+
+Nút SW2:
+
+- Đang cảnh báo: nhấn một lần là tắt còi ngay. Nếu sau 15 phút vẫn còn ô nhiễm thì còi kêu lại.
+- Không cảnh báo: nhấn một lần là đánh dấu sự việc (nấu ăn, mở cửa, quét nhà...). Giờ đánh dấu được ghi vào file `..._marks.csv` cạnh file log.
+
+## 7. Web app trên điện thoại
+
+Trang chính giống màn LCD, cộng thêm hai khung AI:
+
+- Dự báo: PM2.5 và CO₂ sau 30 và 60 phút (LightGBM), mỗi số tô màu theo cấp.
+- Phát hiện bất thường: trạng thái Bình thường / Đang theo dõi / BẤT THƯỜNG, kèm thanh điểm so với ngưỡng.
+
+Hai khung này cần 80 phút đo liên tục mới bắt đầu chạy. Trong lúc chờ, khung ghi còn bao nhiêu phút.
+
+Bấm vào khung Dự báo để xem lịch sử, gồm hai biểu đồ:
+
+1. Xu hướng và dự báo (cho người dùng): 3 giờ vừa đo nối với dự báo 1 giờ tới, nền tô màu theo cấp, có vạch "Bây giờ".
+2. Đối chiếu dự báo với thực tế (cho giáo viên): các dự báo đã đưa ra trong quá khứ, vẽ vào đúng thời điểm mà chúng nhắm tới, đặt cạnh số đo thật. Nét đứt càng bám nét liền thì model đoán càng đúng. Sai số dạng số thì xem bằng lệnh ở mục 10.
+
+![Lịch sử dự báo](kiem_tra_thiet_bi/docs/lich_su_du_bao.png)
+
+Bấm vào khung Phát hiện bất thường để xem biểu đồ điểm bất thường theo thời gian, đường ngưỡng và các phút bị báo.
+
+Màn lịch sử chỉ có biểu đồ, có thể chọn PM2.5 hoặc CO₂ và khoảng 3, 12 hoặc 24 giờ.
+
+Góc phải trang hiện "Mất kết nối" khi laptop không còn nhận số từ mạch.
+
+## 8. Thử còi nhanh
+
+Bản thử `sensor_check_thu.bin` báo khi CO₂ từ 900 ppm trở lên trong 15 giây, tắt còi xong 1 phút sau kêu lại nếu vẫn cao. Dừng cầu nối (Ctrl+C) rồi nạp:
+
+```bash
+.venv/bin/python -m esptool --chip esp32s3 -p $PORT -b 460800 write-flash \
+  0x10000 kiem_tra_thiet_bi/sensor_check/prebuilt/sensor_check_thu.bin
+```
+
+Chạy lại cầu nối (mục 5). Terminal có dòng `INFO,BAN THU: coi khi CO2 >= 900 ppm trong 15 giay`. Hà hơi vào SCD41 khoảng 5 giây, sau khoảng 15 giây còi kêu và màn hình hiện CANH BAO. Nhấn SW2 để tắt.
+
+Thử xong nạp lại bản thường (mục 4).
+
+## 9. Kiểm tra độ chính xác cảm biến
+
+Không có trạm chuẩn thì vẫn kiểm tra được mức hợp lý. Có trạm quan trắc gần nhà thì so được PM2.5.
+
+Bước 1, đặt máy ngoài trời ít nhất 3 ngày: ban công hoặc bậu cửa sổ, che mưa và nắng nhưng gió lùa qua được, tránh xa bếp và cục nóng điều hòa. Ghi log bằng cầu nối với file riêng:
+
+```bash
+systemd-inhibit --what=sleep:idle:handle-lid-switch .venv/bin/python kiem_tra_thiet_bi/tools/app_bridge.py \
+  --port $PORT --ai-dir ai --out kiem_tra_thiet_bi/logs/ngoai_troi.csv
+```
+
+Bước 2, chép PM2.5 theo giờ của trạm gần nhất vào `tram.csv` theo mẫu `kiem_tra_thiet_bi/tools/tram_mau.csv` (giờ Việt Nam):
+
+```
+time,pm25
+2026-12-21 00:00,45.2
+2026-12-21 01:00,48.0
+```
+
+File CSV tải từ AirNow (có cột `Date (LT)` và `Raw Conc.`) dùng được luôn. Nếu nguồn ghi giờ cuối khoảng đo, thêm `--station-hour end`.
+
+Bước 3, chạy đánh giá:
+
+```bash
+.venv/bin/python kiem_tra_thiet_bi/tools/report_sensors.py kiem_tra_thiet_bi/logs/ngoai_troi.csv \
+  --station tram.csv --out-dir kiem_tra_thiet_bi/reports/ngoai_troi
+```
+
+Kết quả nằm trong `bao_cao.json` và ảnh `so_sanh_tram_pm25.png`:
+
+| Chỉ số | Ý nghĩa | Tốt khi |
+|---|---|---|
+| R2 | thiết bị lên xuống có khớp trạm không | gần 1 |
+| do_doc | thiết bị đọc gấp bao nhiêu lần trạm | gần 1 |
+| he_so_chan | độ lệch cố định (µg/m³) | gần 0 |
+| MAE, RMSE | sai số (µg/m³) | nhỏ |
+| muc_tieu_EPA_theo_ngay | ngưỡng US EPA cho cảm biến giá rẻ, tính trên trung bình ngày: R² ≥ 0,70; độ dốc 1 ± 0,35; hệ số chặn −5 đến +5; RMSE ≤ 7 (hoặc NRMSE ≤ 30%) | đạt cả 4 |
+
+Báo cáo tách riêng giờ có độ ẩm trên 80%, vì cảm biến laser thường đọc cao khi trời ẩm. Báo cáo cũng in công thức hiệu chỉnh tuyến tính nếu cần.
+
+CO₂ không có trạm để so: khi để ngoài trời có gió, `co2_phan_vi_2%` nên khoảng 420–480 ppm. SCD41 thường đọc ấm hơn SHT31 khoảng 1–3 °C vì tự tỏa nhiệt, như vậy là bình thường.
+
+Theo datasheet: PMS7003 sai ±10 µg/m³ (0–100) và ±10% (100–500); SCD41 sai ±(50 ppm + 5%); SHT31 sai khoảng ±0,3 °C và ±2 %RH.
+
+## 10. Kiểm tra phần AI
+
+Kiểm tra phần mềm AI trên máy tính, không cần mạch:
+
+```bash
+cd ai
+../.venv/bin/python cloud/team_forecast_worker.py --offline-replay data/replay/team_recorded_minute.jsonl --timezone Asia/Kolkata
+../.venv/bin/python -m unittest discover -s tests -v
+cd ..
+```
+
+Lệnh đầu in dự báo pm25 [40.6, 39.16], co2 [499.03, 500.77]. Lệnh sau phải đạt 10/10.
+
+Chấm model dự báo trên số đo thật trong nhà (cần ít nhất khoảng 2,5 giờ đo liên tục, đo 1 ngày thì đáng tin hơn):
+
+```bash
+.venv/bin/python kiem_tra_thiet_bi/tools/report_sensors.py kiem_tra_thiet_bi/logs/trong_nha.csv \
+  --out-dir kiem_tra_thiet_bi/reports/trong_nha
+.venv/bin/python kiem_tra_thiet_bi/tools/eval_forecast_device.py kiem_tra_thiet_bi/reports/trong_nha/phut.jsonl \
+  --ai-dir ai --out kiem_tra_thiet_bi/reports/trong_nha/du_bao.csv
+```
+
+Bảng kết quả so sai số LightGBM với cách đoán "giữ nguyên", đặt cạnh kết quả trên tập test DALTON. Cột "Cải thiện" dương nghĩa là model có ích trên số liệu nhà mình.
+
+Đo AI chạy trên chip (autoencoder và RCA INT8). Bản này thay firmware cảm biến, đo xong phải nạp lại bản thường ở mục 4:
+
+```bash
+.venv/bin/python -m esptool --chip esp32s3 -p $PORT -b 460800 write-flash \
+  0x0 ai/firmware/release/bootloader.bin 0x8000 ai/firmware/release/partitions.bin 0x10000 ai/firmware/release/firmware.bin
+cd ai
+../.venv/bin/python scripts/capture_esp_benchmark.py --port $PORT --runs 3
+cd ..
+```
+
+Đạt khi cả 3 lần khởi động có `smoke_max_lsb=0`, `smoke_pass=1`, p95 khoảng 315 µs (autoencoder) và 75 µs (RCA), `POLICY_FIXTURE err=0`. Script ghi đè `ai/reports/hardware/`; chạy `git checkout -- ai/reports` để trả về bản gốc.
+
+Phần train lại model xem `ai/README.md` và `ai/docs/chay_va_ghep_nhom.md`.
+
+## 11. Tự build lại firmware
+
+Chỉ cần khi sửa chân, sửa màn hình hay sửa logic còi. Cài ESP-IDF 5.3.2 (một lần):
+
+```bash
+sudo apt install -y wget flex bison gperf cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0
+mkdir -p ~/esp && cd ~/esp
+git clone -b v5.3.2 --recursive https://github.com/espressif/esp-idf.git
+cd esp-idf && ./install.sh esp32s3
+```
+
+Build và nạp:
+
+```bash
+. ~/esp/esp-idf/export.sh
+cd kiem_tra_thiet_bi/sensor_check
+idf.py set-target esp32s3
+idf.py -p $PORT build flash
+```
+
+Các hằng số hay chỉnh, đều nằm ở đầu file:
+
+| File | Hằng số | Ý nghĩa |
+|---|---|---|
+| main/main.c | `PMS_RX_PIN`, `PMS_TX_PIN`, `I2C_SDA_PIN`, `I2C_SCL_PIN`, `BTN_PIN`, `LED_*_PIN` | chân cắm |
+| main/main.c | `LED_ON` | đổi thành 0 nếu LED RGB loại anode chung |
+| main/main.c | `BUZZER_PIN`, `BUZZER_ON_LEVEL`, `BUZZER_PWM_HZ` | còi; dùng BJT PNP thì `BUZZER_ON_LEVEL 0`; `BUZZER_PWM_HZ 0` để bật tắt thẳng |
+| main/main.c | `ALARM_TEST` | 1 là bản thử còi (CO₂ 900 ppm, 15 giây) |
+| main/main.c | `ALARM_LEVEL`, `ALARM_DEBOUNCE_SAMPLES`, `ALARM_COOLDOWN_US` | mức báo (2 là Kém), số mẫu 5 giây phải vượt liên tục, thời gian tắt còi |
+| main/lcd_esp.c | `LCD_INVERT`, `LCD_X_GAP`, `LCD_MIRROR_X`, `LCD_MIRROR_Y` | màu ngược, lệch ngang, lật hình |
+| main/ui.c | `PM25_BOUNDS`, `PM10_BOUNDS`, `CO2_BOUNDS` | ngưỡng 6 cấp |
+
+Font chữ màn hình được sinh từ DejaVu Sans Mono bằng `sensor_check/tools/gen_font.py`.
+
+## 12. Lỗi thường gặp
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| `Permission denied: '/dev/ttyACM0'` | đăng xuất rồi đăng nhập lại sau `usermod`, hoặc `sudo chmod a+rw $PORT` |
+| Cổng đang bận | tắt Serial Monitor, PlatformIO, cầu nối hoặc chương trình khác đang mở cổng; trên Ubuntu có thể gỡ `modemmanager` |
+| `Failed to connect to ESP32-S3` | giữ BOOT, nhấn rồi thả RST, thả BOOT, nạp lại |
+| `pms=0` mãi | PMS cần nguồn 5 V, quạt phải quay; chân SET để hở; xem dòng `INFO,PMS ...` |
+| `SCD41 khong tra loi` hoặc `SHT31 khong tra loi` | kiểm tra SDA/SCL, nguồn 3,3 V; thêm điện trở kéo lên 4,7 kΩ nếu bus chập chờn |
+| Màn hình màu ngược, lệch, lật | chỉnh các hằng số trong `lcd_esp.c` rồi build lại |
+| Không nghe tiếng bíp khi khởi động | kiểm tra dây còi và BJT; còi loại PNP thì đổi `BUZZER_ON_LEVEL` |
+| Lỗi `the following arguments are required: --app-dir` | đang chạy `app_bridge.py` bản cũ; `git pull` lại |
+| `Cổng 8080 đang bận` | còn một cầu nối khác đang chạy; cầu nối tự chuyển sang 8081, hoặc tắt bản cũ bằng `pkill -f app_bridge.py` |
+| Điện thoại không mở được web app | mở `http://127.0.0.1:8080` trên laptop trước; laptop được mà điện thoại không thì `sudo ufw allow 8080/tcp` và kiểm tra cùng Wi-Fi (không dùng Wi-Fi khách) |
+| Khung AI báo chưa bật model | thiếu `ai-edge-litert` hoặc chưa thêm `--ai-dir ai` |
+
+## 13. Giới hạn hiện tại
+
+- Firmware `sensor_check` chưa có Wi-Fi hay cáp mạng; laptop làm cầu nối để điện thoại xem được. Ở sản phẩm cuối, ESP32 tự phục vụ app và nối mạng (nhóm đã chốt dùng cáp LAN, cần thêm module Ethernet).
+- Autoencoder và RCA đang chạy trên laptop bằng đúng hai file INT8 dành cho chip (kết quả trùng từng bit với vector chuẩn). Component `ai/firmware/components/aq_ai` chưa được ghép vào firmware cảm biến.
+- Model dự báo train trên dữ liệu DALTON (nhà ở Ấn Độ); cần chấm lại và train thêm bằng dữ liệu đo của nhóm.
+- RCA chỉ hỗ trợ 3 nguyên nhân (nấu ăn, khói đốt, bụi thô) nên không hiện trên app; cầu nối vẫn ghi vào `..._ai.csv`.
+- Autoencoder báo mọi thay đổi khác thường, kể cả lúc số đo tụt nhanh sau khi tắt bếp.
+- Cảnh báo bằng còi dùng ngưỡng cố định, chưa đổi theo profile (trẻ em, hen suyễn...) như trên app demo của nhóm.

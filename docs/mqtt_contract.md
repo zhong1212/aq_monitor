@@ -1,12 +1,14 @@
 # Hợp đồng truyền tin MQTT – AirGuard (aq-monitor)
 
+> Từ tháng 12/2026 nhóm không dùng Raspberry Pi 5 nữa. Thiết bị là ESP32-S3; phần `web_service` trong bảng dưới do web server trên ESP32-S3 (hoặc cầu nối `kiem_tra_thiet_bi/tools/app_bridge.py` khi thử nghiệm) đảm nhận.
+
 Nguồn gốc: *Sơ đồ khối máy đo chất lượng không khí tích hợp AI*, mục 4 và 7. Bản trong mã: `common/include/aq_topics.h`.
 
 ## 1. Broker
 
 | Mục | Giá trị |
 |---|---|
-| Broker | Mosquitto 2.x trên Raspberry Pi 5 |
+| Broker | Mosquitto 2.x trên máy chủ của nhóm (laptop hoặc cloud) |
 | Cổng nội bộ (các dịch vụ trên Pi) | `127.0.0.1:1883`, không mật khẩu |
 | Cổng LAN (máy của nhóm để debug) | `0.0.0.0:1884`, bắt buộc mật khẩu (`/etc/mosquitto/airguard.passwd`) |
 | Phạm vi | Chỉ trong mạng LAN (đã chốt: không Tailscale, không cloud) |

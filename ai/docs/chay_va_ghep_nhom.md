@@ -30,7 +30,7 @@ Worker cần 80 phút hợp lệ liên tục. Mất phút hoặc sensor báo l�
 
 Broker có mật khẩu: thêm `--username` và đặt biến môi trường `AQ_MQTT_PASSWORD`. Nếu dùng TLS thì thêm `--tls-ca` trỏ tới CA của broker.
 
-`forecast_worker.py` là worker cũ dùng topic `aq/<device>/minute`. Bản ghép theo topic chung là `team_forecast_worker.py`. File `deploy/aq-ai.service` ở gốc repo vẫn trỏ tới chương trình C; chưa đổi service đó sang worker Python này.
+`forecast_worker.py` là worker cũ dùng topic `aq/<device>/minute`. Bản ghép theo topic chung là `team_forecast_worker.py`.
 
 Model đang dự báo giá trị, chưa có xác suất vượt ngưỡng đã hiệu chuẩn nên chưa gửi `p_exceed`. Worker cũng không phát trạng thái còi hay tạo sự kiện bất thường giả.
 

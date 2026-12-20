@@ -3,3 +3,9 @@ data/*.db
 data/*.db-*
 data/dashboard_qr.png
 __pycache__/
+
+.venv/
+kiem_tra_thiet_bi/logs/
+kiem_tra_thiet_bi/reports/
+kiem_tra_thiet_bi/sensor_check/sdkconfig
+kiem_tra_thiet_bi/sensor_check/sdkconfig.old
