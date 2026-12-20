@@ -9,7 +9,7 @@ Nhánh `nguoi3/kiem-tra-thiet-bi` gom đủ những gì cần để chạy thi�
 
 Nhóm không dùng Raspberry Pi 5 nữa. Các phần chạy trên Pi (`web_service/`, `deploy/`, `tools/`) đã bỏ khỏi nhánh này.
 
-![Web app](kiem_tra_thiet_bi/docs/app.png)
+![Web app](kiem_tra_thiet_bi/docs/app_tong_hop.png)
 
 ## Dùng nhanh
 
@@ -27,7 +27,7 @@ Lệnh cuối in ra địa chỉ `http://192.168.x.y:8080`. Mở địa chỉ đ
 
 | Script | Việc |
 |---|---|
-| `cai_dat.sh` | tạo môi trường Python `.venv` và cài thư viện (làm một lần) |
+| `cai_dat.sh` | tạo môi trường Python `.venv` và cài thư viện theo `requirements.txt` (làm một lần) |
 | `nap_firmware.sh` | tự tìm cổng và nạp firmware bản thường; `nap_firmware.sh thu` nạp bản thử còi; `nap_firmware.sh ai` nạp bản đo AI trên chip |
 | `chay.sh` | tự tìm cổng, chạy cầu nối, ghi log vào `kiem_tra_thiet_bi/logs/trong_nha.csv`; `chay.sh ngoai_troi` ghi vào file `ngoai_troi.csv` |
 
@@ -69,6 +69,9 @@ Mạch cắm ở cổng khác thì đặt cổng trước khi chạy, ví dụ `
 
 ```
 kiem_tra_thiet_bi/
+  cai_dat.sh, nap_firmware.sh, chay.sh   cài đặt, nạp firmware, chạy (mục Dùng nhanh)
+  requirements.txt         thư viện Python kèm phiên bản đã chạy được
+  requirements-ai.txt      thư viện chạy model INT8 (ai-edge-litert)
   sensor_check/            firmware ESP32-S3 (ESP-IDF 5.3)
     main/main.c            đọc cảm biến, nút, còi, cảnh báo
     main/ui.c              bố cục màn hình
@@ -78,10 +81,11 @@ kiem_tra_thiet_bi/
     app_bridge.py          cầu nối: USB -> log -> AI -> web app
     ai_engine.py           chạy autoencoder INT8 và RCA INT8 trên máy tính
     app_lcd.html           web app
+    chart.umd.min.js       thư viện vẽ biểu đồ Chart.js 4.4.6 (MIT), chạy không cần Internet
     log_serial.py          chỉ ghi log (khi không cần app)
     report_sensors.py      đánh giá cảm biến, so với trạm quan trắc
     eval_forecast_device.py  chấm model dự báo trên số đo thật
-  docs/                    ảnh minh họa
+  docs/                    ảnh minh họa dùng trong README
 ai/                        code train, nén, model, firmware benchmark AI
 common/                    tên topic MQTT dùng chung
 docs/mqtt_contract.md      hợp đồng topic và payload
@@ -135,7 +139,7 @@ Tải code và tạo môi trường Python:
 git clone -b nguoi3/kiem-tra-thiet-bi https://github.com/zhong1212/aq_monitor
 cd aq_monitor
 python3 -m venv .venv
-.venv/bin/pip install -r ai/requirements-forecast.txt pyserial esptool ai-edge-litert matplotlib
+.venv/bin/pip install -r kiem_tra_thiet_bi/requirements.txt -r kiem_tra_thiet_bi/requirements-ai.txt
 ```
 
 Từ đây trở đi, mọi lệnh đều chạy trong thư mục `aq_monitor`.
@@ -199,7 +203,7 @@ Mở web app:
 
 ## 6. Sử dụng thiết bị: màn hình, LED, nút, còi
 
-![Màn hình LCD](kiem_tra_thiet_bi/docs/lcd.png)
+![Màn hình LCD](kiem_tra_thiet_bi/docs/lcd_canh_bao.png)
 
 Màn hình ST7789 (cập nhật mỗi 5 giây) có 3 khung:
 
@@ -253,6 +257,8 @@ Bấm vào khung Dự báo để xem lịch sử, gồm hai biểu đồ:
 ![Lịch sử dự báo](kiem_tra_thiet_bi/docs/lich_su_du_bao.png)
 
 Bấm vào khung Phát hiện bất thường để xem biểu đồ điểm bất thường theo thời gian, đường ngưỡng và các phút bị báo.
+
+![Lịch sử bất thường](kiem_tra_thiet_bi/docs/lich_su_bat_thuong.png)
 
 Màn lịch sử chỉ có biểu đồ, có thể chọn PM2.5 hoặc CO₂ và khoảng 3, 12 hoặc 24 giờ.
 

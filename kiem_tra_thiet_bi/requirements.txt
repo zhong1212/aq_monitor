@@ -1,0 +1,4 @@
+-r ../ai/requirements-forecast.txt
+pyserial==3.5
+esptool==5.7.0
+matplotlib==3.11.2
