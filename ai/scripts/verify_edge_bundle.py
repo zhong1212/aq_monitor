@@ -10,6 +10,9 @@ def main():
     root=R/'models/edge_candidate';manifest=json.loads((root/'manifest.json').read_text())
     assert manifest['manifest_schema']==2 and manifest['input_schema']=='aq-v2'
     assert manifest['runtime_abi']=='TFLM-131773e6' and manifest['target']=='esp32s3'
+    config=json.loads((root/'anomaly_config.json').read_text())
+    assert config['version']==manifest['version']
+    assert set(manifest['files'])=={'anomaly_config.json','anomaly_int8.tflite','anomaly_smoke_vectors.bin','anomaly_smoke_vectors.npz'}
     checks={}
     for name,info in manifest['files'].items():
         assert '/' not in name and '\\' not in name and name not in ['.','..']
@@ -17,7 +20,7 @@ def main():
         assert len(blob)==info['size_bytes'] and hashlib.sha256(blob).hexdigest()==info['sha256']
         checks[name]={'sha256_passed':True,'bytes':len(blob)}
     smoke={}
-    for name,width,outwidth in [('anomaly',60,60),('rca',21,7)]:
+    for name,width,outwidth in [('anomaly',60,60)]:
         raw=(root/(name+'_smoke_vectors.bin')).read_bytes()
         assert raw[:4]==b'AQE1';count,n,m=struct.unpack('<HHH',raw[4:10])
         assert (count,n,m)==(20,width,outwidth) and len(raw)==10+count*(n+m)

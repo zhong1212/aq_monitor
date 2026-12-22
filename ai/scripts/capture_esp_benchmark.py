@@ -45,7 +45,7 @@ def main(port, runs):
                 if chunk:
                     data.extend(chunk)
                     last_data = time.monotonic()
-                if b'POLICY_FIXTURE' in data and time.monotonic() - last_data > 0.7:
+                if b'PIPELINE_REPLAY' in data and b'POLICY_FIXTURE' in data and time.monotonic() - last_data > 0.7:
                     break
             raw = dest / f'boot_{boot}.log'
             raw.write_bytes(data)
@@ -66,7 +66,7 @@ def main(port, runs):
             if any(token in text for token in ['Guru Meditation', 'abort() was called', 'assert failed']):
                 raise RuntimeError(f'Board fault in {raw}')
             got = [row for row in rows if row['boot'] == boot]
-            if {row['model'] for row in got} != {'anomaly', 'rca'}:
+            if {row['model'] for row in got} != {'anomaly'}:
                 raise RuntimeError(f'Missing model benchmark in {raw}')
             if not all(row['smoke_pass'] == 1 for row in got):
                 raise RuntimeError(f'Golden output mismatch in {raw}')
@@ -77,16 +77,14 @@ def main(port, runs):
             link.close()
     out = R / 'reports/hardware'
     out.mkdir(exist_ok=True)
-    with (out / 'esp32s3_benchmark.csv').open('w', newline='', encoding='utf-8') as stream:
+    with (out / 'esp32s3_p97_benchmark.csv').open('w', newline='', encoding='utf-8') as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
     summary = {}
-    for model in ['anomaly', 'rca']:
-        same = [row for row in rows if row['model'] == model]
-        summary[model] = {key: {'min':min(x[key] for x in same), 'max':max(x[key] for x in same)}
+    summary['anomaly'] = {key: {'min':min(x[key] for x in rows), 'max':max(x[key] for x in rows)}
                           for key in ['p50_us','p95_us','p99_us','load_us','arena_used','arena_cap','internal_free_after','internal_min_free','smoke_max_lsb']}
-        summary[model]['model_bytes'] = same[0]['bytes']
+    summary['anomaly']['model_bytes'] = rows[0]['bytes']
     report = {
         'status':'Flashed and measured on physical ESP32-S3', 'port':port,
         'hardware_measured':True, 'boots':runs, 'warmup_per_model_per_boot':100,
@@ -95,15 +93,15 @@ def main(port, runs):
         'psram_enabled_in_benchmark':False, 'wifi_tls_oled_enabled':False,
         'input_scope':'20 golden vectors per model and recorded DALTON ring; no live sensor sampling',
         'timing_scope':'aq_model_invoke INT8; excludes feature extraction, UI, network, and sensor read',
-        'model_sha256':{name:sha(R/'models/edge_candidate'/name) for name in ['anomaly_int8.tflite','rca_int8.tflite']},
+        'model_sha256':{'anomaly_int8.tflite':sha(R/'models/edge_candidate/anomaly_int8.tflite')},
         'firmware_file_sha256':sha(R/'firmware/release/firmware.bin'),
         'firmware_cmake_sha256':sha(R/'firmware/CMakeLists.txt'),
         'kernel_configuration':(R/'firmware/CMakeLists.txt').read_text(encoding='utf-8'),
         'all_golden_smoke_pass':True, 'pipeline_replay':replay,
         'summary':summary, 'rows':rows, 'raw_logs':files,
     }
-    (out/'esp32s3_benchmark.json').write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding='utf-8')
-    print(json.dumps({'saved':str(out/'esp32s3_benchmark.json'),'summary':summary},indent=2))
+    (out/'esp32s3_p97_benchmark.json').write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding='utf-8')
+    print(json.dumps({'saved':str(out/'esp32s3_p97_benchmark.json'),'summary':summary},indent=2))
 
 
 if __name__ == '__main__':

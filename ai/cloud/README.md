@@ -20,6 +20,6 @@ Replay DALTON dùng `Asia/Kolkata`; dữ liệu máy nhóm ở Việt Nam dùng 
 
 `forecast_worker.py` chứa `ForecastRuntime` và worker cũ với topic `aq/<device>/minute`. Khi nối theo topic chung thì dùng `team_forecast_worker.py`.
 
-`rca_runtime.py` là phần gợi ý nguyên nhân. Chỉ gọi với `active_alert=True` khi đã có trigger; lúc bình thường trả `khong_ro`. Confidence chưa hiệu chuẩn và các lớp thiếu nhãn chưa được hỗ trợ đầy đủ.
+`rca_runtime.py` còn dùng khi tái hiện thí nghiệm phân loại nguyên nhân cũ. Worker dự báo hiện tại chỉ chạy LightGBM.
 
 Worker chưa lưu lịch sử hoặc gửi push. Kết nối broker/Pi/dashboard vẫn cần thử khi ghép hệ thống. Xem thêm [hướng dẫn chạy và ghép](../docs/chay_va_ghep_nhom.md).

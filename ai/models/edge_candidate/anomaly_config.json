@@ -1,11 +1,14 @@
 {
-  "version": "0.1.0+dalton.processed",
+  "version": "0.1.1+dalton.p97",
   "selection_source": "Autoencoder MLP",
   "kind": "reconstruction",
   "input_dim": 60,
   "output_dim": 60,
   "feature_version": "ae-feat-1",
-  "threshold": 0.27427977323532104,
+  "threshold": 0.07039236277341843,
+  "threshold_quantile": 0.97,
+  "threshold_source": "DALTON quiet calibration windows",
+  "cadence_seconds": 5,
   "debounce_minutes": 3,
   "feature_vars": [
     "pm1",

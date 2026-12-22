@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.16)
 set(ESP_NN_BISECT_REF "softmax;fully_connected")
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 idf_build_set_property(MINIMAL_BUILD ON)
-set(PROJECT_VER "0.1.0")
+set(PROJECT_VER "0.1.1")
 project(ai_e9_esp32_benchmark)
 # TensorFlow 2.22 golden vectors match single-rounding requantization.
 # Keep this setting consistent across the TFLM component and its consumers.

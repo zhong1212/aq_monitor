@@ -1,12 +1,12 @@
 # Phần AI
 
-Dự báo PM2.5, CO2 sau 30 và 60 phút bằng LightGBM. Trên ESP32-S3 dùng Autoencoder để phát hiện bất thường và MLP nhỏ để gợi ý nguyên nhân. Code train viết bằng Python, phần chạy trên bo viết bằng C/C++.
+Dự báo PM2.5, CO2 sau 30 và 60 phút bằng LightGBM. ESP32-S3 dùng Autoencoder INT8 để theo dõi bất thường. Code train viết bằng Python, phần chạy trên bo viết bằng C/C++.
 
 ## Các thư mục
 
 - `scripts/`: tải DALTON, xử lý dữ liệu, so sánh model, nén và xuất model.
 - `cloud/`: chạy dự báo trên máy tính và gửi kết quả qua MQTT.
-- `firmware/`: code thử hai model trên ESP32-S3.
+- `firmware/`: component Autoencoder và chương trình phát lại DALTON trên ESP32-S3.
 - `models/`: model đã train và cấu hình đi kèm.
 - `reports/`, `docs/`: bảng so sánh, kết quả đo và ghi chú.
 - `data/replay/`: dữ liệu ngắn để chạy thử. Dữ liệu train đầy đủ không đưa lên Git.
@@ -43,7 +43,9 @@ MAE trên tập test sau khi giảm nhẹ LightGBM:
 | CO2 +60 phút (ppm) | 72,56 | 61,48 |
 ### Autoencoder phát hiện bất thường
 
-Kết quả trên tập test (1.764 cửa sổ có hoạt động, 199 cửa sổ yên tĩnh). Ngưỡng = phân vị 99,5% điểm MSE trên cửa sổ yên tĩnh của validation, báo khi vượt ngưỡng 3 phút liền.
+Ngưỡng đang cấu hình là **P97 = 0,07039236**, lấy từ điểm MSE của 564 cửa sổ yên tĩnh dùng để hiệu chỉnh trên DALTON. Model chấm mỗi **5 giây** khi đủ dữ liệu. Vượt ngưỡng một lần thì vào `THEO_DOI`. Ba mốc phút liên tiếp vượt ngưỡng thì vào `XAC_NHAN`. Luồng chạy hiện tại chỉ dùng Autoencoder để phát hiện bất thường. Mã và kết quả thử mô hình nguyên nhân vẫn có trong thư mục huấn luyện để tra cứu.
+
+Bảng nén dưới đây là kết quả thử nghiệm trước đây ở **P99,5**, trên 1.764 cửa sổ có hoạt động và 199 cửa sổ yên tĩnh. Các số này ghi lại lúc so sánh ứng viên.
 
 | Bước nén | Kích thước | Tham số | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|
@@ -51,7 +53,7 @@ Kết quả trên tập test (1.764 cửa sổ có hoạt động, 199 cửa s�
 | Cắt tỉa 3 lần, giữ 60% nơ-ron | 42,7 KiB | 10.134 | 1,00 | 4,42% | 0,085 |
 | Student 60-32-8-32-60, train từ đầu | 19,8 KiB | 4.484 | 1,00 | 6,24% | 0,117 |
 | Student chưng cất (KD) FP32 | 19,8 KiB | 4.484 | 1,00 | 6,24% | 0,117 |
-| **Student KD + INT8 (triển khai)** | **10,5 KiB** | **4.484** | **1,00** | **6,24%** | **0,117** |
+| **Student KD + INT8** | **10,5 KiB** | **4.484** | **1,00** | **6,24%** | **0,117** |
 
 So với các model không giám sát khác (cùng dữ liệu, cùng cách đặt ngưỡng):
 

@@ -20,31 +20,25 @@ $env:PLATFORMIO_CORE_DIR = Join-Path $PWD '.cache\platformio'
 
 ## Log cần thu
 
-Đã nạp bản kiểm tra AI lên ESP32-S3 COM5 và đo ba boot. P95: AE 315 µs, RCA 75 µs; golden error 0 LSB cả hai. Arena dùng lần lượt 1.996/924 byte trong vùng tĩnh chung 65.536 byte. Xem `reports/hardware/` và `docs/AI_E9_Ket_qua_do_ESP32S3.md`; đây là dữ liệu ghi sẵn, không phải sensor đang đo. Cấu hình đã kiểm: reference FC/Softmax cùng `TFLITE_SINGLE_ROUNDING=1` cho toàn TFLM/consumer, giữ trong CMakeLists.txt; model weights không đổi. Không dùng các số này để tuyên bố tốc độ ESP-NN FC/Softmax.
+Bản benchmark trước đo Autoencoder p95 315 µs, dùng 1.996 byte arena và khớp golden vector với sai lệch 0 LSB. Xem [log đo cũ](../docs/AI_E9_Ket_qua_do_ESP32S3.md). Bản này giữ trọng số và cấu hình reference FC/Softmax với `TFLITE_SINGLE_ROUNDING=1`, chạy lại phép đo riêng khi flash benchmark mới.
 
 Đo lại firmware đang nạp (chỉ reset bo, không ghi flash): `.\.venv\Scripts\python.exe scripts/capture_esp_benchmark.py --port COM5 --runs 3` từ gốc AI_E9.
 
-`BENCH` ghi bytes model, thời gian load, p50/p95/p99 Invoke sau warm-up, arena đã dùng/capacity, free/min-free SRAM nội, PSRAM free và sai số golden vector theo LSB. Hai model dùng chung arena 64 KiB, AI task phải tuần tự hóa việc load/infer.
+`BENCH` ghi kích thước model, thời gian load, p50/p95/p99 Invoke, bộ nhớ arena và sai số golden vector. `[ai]` ghi điểm, ngưỡng và trạng thái sau mỗi tick 5 giây. `source=DALTON_PM25_SIM` là kịch bản bụi giả lập của chương trình thử.
 
 Benchmark mặc định **không bật Wi-Fi/TLS/OLED**. Sau đó ghép component vào firmware thật, đo lại khi cả các phần đó và OTA chạy. Không dùng số desktop hay kích thước file để điền RAM chip.
 
 ## Giao tiếp
 
-- V3: `aq_ai_result_t` có `positive_energy`/`energy_valid`; score này tính trước bước nạp AE nên AE lỗi vẫn có đường lưu ý dự phòng. Đưa score phút mới vào `aq_ai_levels_step`, kèm `source_ms` của phút cảm biến. Kết quả gồm level NONE/NOTICE/HIGH, source, degraded và alarm_request. Score ratio không phải xác suất.
-- `aq_ai_levels_config_t` có hai ngưỡng cho AE/Energy, debounce, hysteresis và generation. Profile nghiên cứu đều có `alarm_profile_approved=false`: chỉ tạo thông tin UI; không yêu cầu còi. Energy fallback luôn degraded và không yêu cầu còi. Đường mức cao `aq_alert_step` chạy riêng, không chờ AI.
-- `aq_score_calibration_observe` chỉ nhận giai đoạn normal được xác nhận, sensor hợp lệ và không safety_alert. Caller cấp ring + scratch riêng (khuyến nghị 4.320 mẫu phút đủ điều kiện, hai mảng float = 33,75 KiB trong PSRAM). `aq_score_calibration_propose` trả đề xuất luôn `approved=false`, không tự sửa ngưỡng/profile. Quantile không bảo đảm số đợt báo/ngày; vẫn cần nghiệm thu trên dữ liệu mới. Reset calibration khi chuyển chỗ đặt; tăng generation khi đổi profile để reset debounce. Benchmark chỉ dùng buffer fixture, chưa bật PSRAM.
-- Đã đạt 18 ca C host cho policy và 20 ca cho levels/calibration; Energy C/Python 53 vector sai lệch tối đa 1,91e-6. Build thành công không phải đo chip; báo cáo ở `reports/anomaly_statistics/`.
-- Mới: gọi `aq_alert_step` theo nhịp cảm biến với `aq_alert_config_t` do team/profile cấp, dùng thời gian monotonic. `safety_alert` từ mức cao và `context_warning` từ AI là hai trường riêng; AE không tắt cảnh báo mức cao. `sensor_fault_bits` và `ai_degraded` được chuyển tới bus để UI xử lý.
-- Truyền `AI.updated` chỉ cho kết quả mới, `source_monotonic_ms` là thời điểm phút cảm biến đã được model chấm, không phải lúc nhận hàng đợi. Model stale/NaN/lỗi và timestamp lặp không được làm mất cảnh báo mức cao. Hysteresis và clear_samples phải chọn cùng profile. Các giá trị số trong benchmark/test chỉ là fixture chức năng.
-
-- Người 2 đưa ring 80×6 float liên tục, đủ quality/timestamp. `aq_features_ae` và `aq_features_rca` tính đặc trưng; thứ tự sáu chỉ số ghi trong header.
-- `aq_fast_check` xử lý ngưỡng theo từng cảm biến hợp lệ và trả bit trigger, không bật GPIO. Ngưỡng do config/profile của team cấp.
-- Đọc `anomaly_config.json`: nếu kind=`reconstruction`, tính MSE giữa feature và output sau dequantize; nếu `distilled_score`, dùng output duy nhất. Không mặc định mọi model được chọn là AE.
-- Với RCA, chuẩn hóa 21 feature theo mean/std, clip [-8,8], chạy model và chỉ sử dụng các lớp được khai báo supported. Confidence hiện là đầu ra chưa hiệu chuẩn, không phải độ chắc về nguyên nhân vật lý.
-- Kiểm model/schema/size/hash và smoke test trước khi đổi model slot. Model bytes phải còn sống khi interpreter đang dùng. Thành phần này cần caller bảo vệ bằng khóa khi OTA chuyển slot.
+- Gọi `aq_fast_ai_step` với `aq_ai_score_features` mỗi 5 giây. `slot` tăng một đơn vị cho mỗi tick, dùng đồng hồ monotonic. Tại tick chia hết cho 12, truyền thêm trung bình của phút vừa kết thúc. Thứ tự dữ liệu là PM1, PM2.5, PM10, CO₂, nhiệt độ, độ ẩm.
+- Bộ đệm giữ 80 phút và 12 mẫu gần nhất. `scored` cho biết có điểm hợp lệ. Cờ `minute_score` đánh dấu điểm ở mốc phút. Chỉ 3 mốc phút liên tiếp vượt P97 mới bật `XAC_NHAN`. Dùng `new_confirmation` để phát một sự kiện khi chuyển trạng thái.
+- Khi phát lại dữ liệu ghi sẵn, `aq_fast_ai_seed` nạp bộ đệm 80 phút. Nếu ghép tiếp với máy đo thật, gọi `aq_fast_ai_step_guarded` với `allow_confirmation=false` trong 10 phút đầu của đoạn đo hợp lệ. Khi bật xác nhận, bộ đếm bắt đầu lại.
+- Bộ đếm xác nhận dựa trên điểm của cửa sổ dữ liệu. Trong phép thử trên laptop, một đỉnh bụi mạnh dài 20 giây vẫn làm điểm vượt ngưỡng qua ba mốc phút. `XAC_NHAN` xác nhận điểm model cao qua ba mốc.
+- `aq_alert_step` vẫn xử lý cảnh báo ngưỡng cứng theo cấu hình của nhóm. Nếu ghép kết quả AI vào `aq_alert_step`, dùng tick có `scored` và timestamp monotonic của mẫu. Đường báo ngưỡng cứng vẫn hoạt động khi AE lỗi.
+- Giữ byte model còn sống khi interpreter đang dùng. Khi ghép OTA, khóa vùng nạp và suy luận, rồi kiểm manifest, hash và golden vector trước khi đổi model.
 
 ## Giới hạn
 
 `partitions_n16r8_ota.csv` là layout tham khảo để ghép firmware sản phẩm: hai slot app 6 MiB và vùng `models` 3,875 MiB dùng LittleFS (subtype data/spiffs). Benchmark hiện dùng single-app và chưa mount LittleFS. Khi tích hợp, chọn custom partition, bật rollback bootloader, dùng component LittleFS phù hợp và kiểm lại kích thước file/flash trước khi flash. Các thay đổi partition cần flash lại partition table theo quy trình của team.
 
-Đã có số đo model trên bo trong `reports/hardware/`; `reports/firmware_build.json` chỉ ghi pha build. Model RCA thiếu nhãn cho lớp nào thì chưa hỗ trợ lớp đó. Phần OTA transaction/network và tải Wi-Fi/TLS/OLED của firmware nhóm vẫn phải tích hợp và kiểm thử riêng.
+Manifest hiện mô tả gói model cục bộ. Phần tải qua mạng, LittleFS và rollback cần tích hợp riêng vào firmware sản phẩm.

@@ -63,7 +63,7 @@ Lệnh capture chỉ reset và đọc bo đã nạp. Cách nạp nằm trong [RE
 
 Bản đã đo dùng reference FC/Softmax và `TFLITE_SINGLE_ROUNDING=1` để khớp đầu ra với laptop. Giữ cấu hình này trong CMake khi ghép, hoặc kiểm lại golden vectors nếu đổi kernel.
 
-Đo trên ba lần khởi động, mỗi model 100 warm-up và 1.000 Invoke/lần. Hai model dùng chung arena tĩnh 64 KiB. Đây là firmware thử với dữ liệu ghi sẵn; Wi-Fi/TLS/OLED và PSRAM chưa bật.
+Chương trình kiểm 20 golden vector và đo Autoencoder sau 100 lượt làm nóng, mỗi lần đo có 1.000 lượt Invoke. Sau đó phát lại DALTON theo nhịp 5 giây, ghi `THEO_DOI` khi vượt P97 và `XAC_NHAN` ở mốc phút thứ ba liên tiếp vượt ngưỡng. Đây là firmware thử với dữ liệu ghi sẵn. Wi-Fi/TLS/OLED và PSRAM chưa bật.
 
 ## OTA
 

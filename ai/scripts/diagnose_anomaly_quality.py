@@ -38,14 +38,9 @@ def predict_residuals(path,x):
     assert np.isfinite(result).all()
     return ((result-x).reshape(-1,10,6)**2).mean(axis=1)
 
-def main():
-    model=R/'models/edge_candidate/anomaly_int8.tflite';config=R/'models/edge_candidate/anomaly_config.json'
-    before={str(p.relative_to(R)):sha(p) for p in [model,config]}
-    d=np.load(R/'data/experiment/anomaly_rca.npz');part=d['part'];vi=np.flatnonzero(part==1)
-    ti=np.load(R/'models/stage1_candidates/anomaly/normal_train_indices.npy');assert np.all(part[ti]==0)
-    x=d['AE'][vi];tx=d['AE'][ti];weak=d['weak'][vi];quiet=d['normal'][vi];cause=d['cause'][vi];raw=d['RC'][vi]
-    meta=pd.read_csv(R/'data/experiment/origins.csv.gz').iloc[vi].reset_index(drop=True);meta.ts=pd.to_datetime(meta.ts)
-    cal=np.zeros(len(vi),bool);ev=np.zeros(len(vi),bool);boundaries=[]
+def forward_validation_split(origins):
+    meta=origins.reset_index(drop=True).assign(ts=lambda frame:pd.to_datetime(frame.ts))
+    cal=np.zeros(len(meta),bool);ev=np.zeros(len(meta),bool);boundaries=[]
     for site,g in meta.groupby('site',sort=True):
         # Shared cutoff for all sensors. 30 minutes for weak activity windows,
         # then 80 minutes forward purge to avoid overlapping feature histories.
@@ -53,6 +48,17 @@ def main():
         ci=g.index[g.ts<cut-pd.Timedelta(minutes=30)];ei=g.index[g.ts>=cut+pd.Timedelta(minutes=80)]
         cal[ci]=True;ev[ei]=True
         boundaries.append({'site':site,'cut':str(cut),'cal_origins':len(ci),'eval_origins':len(ei)})
+    return cal,ev,boundaries
+
+
+def main():
+    model=R/'models/edge_candidate/anomaly_int8.tflite';config=R/'models/edge_candidate/anomaly_config.json'
+    before={str(p.relative_to(R)):sha(p) for p in [model,config]}
+    d=np.load(R/'data/experiment/anomaly_rca.npz');part=d['part'];vi=np.flatnonzero(part==1)
+    ti=np.load(R/'models/stage1_candidates/anomaly/normal_train_indices.npy');assert np.all(part[ti]==0)
+    x=d['AE'][vi];tx=d['AE'][ti];weak=d['weak'][vi];quiet=d['normal'][vi];cause=d['cause'][vi];raw=d['RC'][vi]
+    meta=pd.read_csv(R/'data/experiment/origins.csv.gz').iloc[vi].reset_index(drop=True);meta.ts=pd.to_datetime(meta.ts)
+    cal,ev,boundaries=forward_validation_split(meta)
     assert not (cal&ev).any() and (quiet[cal]>0).sum()>=50 and (quiet[ev]>0).sum()>=50
     protocol={'phase':'validation-only recovery; original test not scored','original_split_sha256':json.loads((R/'data/experiment/summary.json').read_text())['split_sha256'],'selection':'maximize weak recall on calibration subject to quiet flagged fraction <=2%; tie: precision, then fewer quiet flags','score_variants':['mse_mean','mse_max_channel','mse_max_channel_train_normalized'],'quiet_quantiles':[.995,.99,.98,.95,.90],'quiet_budget':.02,'selection_uses_forward_evaluation':False,'feature_purge_minutes':80,'cal_label_margin_minutes':30,'site_cutoffs':boundaries,'limitations':['Same public validation data was observed in earlier model selection. This internal forward split is a diagnostic, not a fresh independent test.','Activity labels are not verified pollution events; quiet annotations are not certified clean air.','Threshold budget is a fraction of sampled quiet windows, not false alarms/day.','No debounce/event-level results: original benchmark origins are sampled and not every minute.','Do not promote a deployment policy from these weak labels alone.']}
     # Freeze the candidate set and calibration-only rule before scoring.

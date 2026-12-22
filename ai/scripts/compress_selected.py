@@ -11,6 +11,7 @@ import numpy as np,pandas as pd,tensorflow as tf
 from model_utils import R,save_json,dense_onnx,sha
 from train_anomaly_candidates import quality
 from bench_native import run_score
+from diagnose_anomaly_quality import forward_validation_split, predict_residuals
 tf.config.threading.set_intra_op_parallelism_threads(4);tf.config.threading.set_inter_op_parallelism_threads(1)
 E=R/'data/experiment';O=R/'models/stage3_compression';O.mkdir(parents=True,exist_ok=True)
 def net(sizes,softmax=False):
@@ -111,10 +112,20 @@ def main():
         final,score,pred,q=evaluate('s2_distilled_score_int8',student,cal)
         student.save(O/'anomaly_student.keras')
     passed=final['size_bytes']<=32768 and final['val']['f1'] is not None and final['val']['f1']>=baseline_f1-.02
+    # Keep the deployment calibration on the early validation windows used in the replay study.
+    vi=np.flatnonzero(va)
+    origins=pd.read_csv(E/'origins.csv.gz',usecols=['site','ts']).iloc[vi]
+    calibration,_,_=forward_validation_split(origins)
+    quiet_calibration=vi[calibration&(quiet[vi]>0)]
+    if quiet_calibration.size<50:
+        raise ValueError('At least 50 quiet calibration windows are required for P97')
+    deployment_reference=score[quiet_calibration]
+    if mode=='reconstruction':
+        deployment_reference=predict_residuals(R/final['file'],X[quiet_calibration]).mean(axis=1)
+    deployment_threshold=float(np.quantile(deployment_reference,.97))
     deploy=R/'models/edge_candidate';deploy.mkdir(parents=True,exist_ok=True)
     (deploy/'anomaly_int8.tflite').write_bytes((R/final['file']).read_bytes())
-    # No claim that any selected/compressed model has yet run on ESP32.
-    config={'version':'0.1.0+dalton.processed','selection_source':winner,'kind':mode,'input_dim':60,'output_dim':int(pred.shape[1]),'feature_version':'ae-feat-1','threshold':final['threshold'],'debounce_minutes':3,'feature_vars':['pm1','pm25','pm10','co2','temp','rh'],'scale':[.35,.35,.35,120,.8,4.0],'input_quantization':final['input_quantization'],'output_quantization':final['output_quantization'],'validation_compression_gate_passed':passed,'validation_f1_drop':baseline_f1-final['val']['f1'],'max_allowed_f1_drop':.02,'status':'ready_for_device_measurement' if passed else 'experimental_compression_failed_validation_gate','esp32_benchmark':'not measured','training_label_scope':'weak activity anchors and quiet references'}
+    config={'version':'0.1.1+dalton.p97','selection_source':winner,'kind':mode,'input_dim':60,'output_dim':int(pred.shape[1]),'feature_version':'ae-feat-1','threshold':deployment_threshold,'threshold_quantile':.97,'threshold_source':'DALTON quiet calibration windows','cadence_seconds':5,'debounce_minutes':3,'feature_vars':['pm1','pm25','pm10','co2','temp','rh'],'scale':[.35,.35,.35,120,.8,4.0],'input_quantization':final['input_quantization'],'output_quantization':final['output_quantization'],'validation_compression_gate_passed':passed,'validation_f1_drop':baseline_f1-final['val']['f1'],'max_allowed_f1_drop':.02,'status':'ready_for_device_measurement' if passed else 'experimental_compression_failed_validation_gate','esp32_benchmark':'not measured','training_label_scope':'weak activity anchors and quiet references'}
     save_json(deploy/'anomaly_config.json',config)
     picks=np.flatnonzero(va)[:20];inputs=q(X[picks]);out_scale,out_zp=final['output_quantization'];expected=np.clip(np.rint(pred[picks]/out_scale)+out_zp,-128,127).astype('int8')
     np.savez(deploy/'anomaly_smoke_vectors.npz',input=inputs,output=expected,features=X[picks])
